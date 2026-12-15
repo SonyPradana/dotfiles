@@ -91,7 +91,7 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 Gunakan prompt ini di sesi agent Windows:
 
 ```text
-Lanjutkan bagian Windows dari repo dotfiles SonyPradana/dotfiles, branch feat/restructure-dotfiles (PR draft #2 ke main, commit terbaru 2f2512e).
+Lanjutkan bagian Windows dari repo dotfiles SonyPradana/dotfiles, branch feat/restructure-dotfiles (PR draft #2 ke main).
 
 Baca dulu windows/AGENT_TODO.md dan README.md. Bagian Linux sudah selesai dan terverifikasi di Armbian. Fokus sekarang mengisi semua script/config Windows yang masih skeleton TODO(windows).
 
