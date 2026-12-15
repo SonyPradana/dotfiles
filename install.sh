@@ -2,18 +2,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 KEYS=(base nvim opencode scripts env)
 LABELS=(
-  "Config dasar (lazygit)"
-  "Neovim (LazyVim)"
+  "Paket dasar (git, curl, htop)"
+  "Neovim + dependensi"
   "OpenCode"
   "Helper scripts"
   "Env SOPS + age"
 )
 declare -A SELECTED=()
 declare -A APT_PACKAGES=(
-  [base]="git curl"
+  [base]="git curl htop"
   [nvim]="git curl tar ripgrep fd-find fzf"
   [scripts]="git curl tar"
   [env]="age"
@@ -23,6 +22,7 @@ usage() {
   cat <<USAGE
 Pemakaian: ./install.sh [komponen...] [--full]
 Komponen: ${KEYS[*]}
+Script ini hanya memasang paket/aplikasi. Untuk memasang config, jalankan ./deploy.sh.
 Tanpa argumen: pilih nomor komponen secara interaktif.
 USAGE
 }
@@ -37,7 +37,7 @@ interactive_menu() {
   local i k input token valid n=${#KEYS[@]}
   local -a tokens
   while true; do
-    printf '\nPilih komponen:\n\n' >&2
+    printf '\nPilih komponen yang paketnya dipasang:\n\n' >&2
     for ((i = 0; i < n; i++)); do
       printf '  %d) %s\n' "$((i + 1))" "${LABELS[$i]}" >&2
     done
@@ -64,54 +64,6 @@ interactive_menu() {
     fi
     for k in "${KEYS[@]}"; do SELECTED[$k]=0; done
   done
-}
-
-backup_path() {
-  local dst="$1"
-  local rel="${dst#"$HOME"/}"
-  mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-  mv "$dst" "$BACKUP_DIR/$rel"
-}
-
-deploy_link() {
-  local src="$1" dst="$2"
-  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then return 0; fi
-  if [ -e "$dst" ] || [ -L "$dst" ]; then
-    backup_path "$dst"
-  fi
-  mkdir -p "$(dirname "$dst")"
-  ln -s "$src" "$dst"
-}
-
-deploy_scripts() {
-  local f
-  mkdir -p "$HOME/.local/bin"
-  for f in "$ROOT"/scripts/linux/*; do
-    [ -f "$f" ] || continue
-    [ "$(basename "$f")" = "README.md" ] && continue
-    [ -x "$f" ] || chmod +x "$f"
-    deploy_link "$f" "$HOME/.local/bin/$(basename "$f")"
-  done
-}
-
-ensure_local_bin_path() {
-  local rc="$HOME/.bashrc"
-  local marker="# dotfiles: ensure ~/.local/bin in PATH"
-  if [ -f "$rc" ] && grep -qF "$marker" "$rc"; then return 0; fi
-  mkdir -p "$HOME"
-  if [ -e "$rc" ]; then
-    local rel="${rc#"$HOME"/}"
-    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-    cp -p "$rc" "$BACKUP_DIR/$rel"
-  fi
-  cat >> "$rc" <<'EOF'
-
-# dotfiles: ensure ~/.local/bin in PATH
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) export PATH="$HOME/.local/bin:$PATH" ;;
-esac
-EOF
 }
 
 FULL=0
@@ -152,6 +104,8 @@ if [ -n "$apt_list" ]; then
   elif [ -t 0 ]; then
     read -r -p "Install paket via apt: $apt_list? (y/N) " ans || true
     [[ "$ans" =~ ^[Yy]$ ]] && install_pkgs=1
+  else
+    echo "Paket apt tidak dipasang (non-interaktif): $apt_list" >&2
   fi
 fi
 if [ "$install_pkgs" -eq 1 ]; then
@@ -162,36 +116,13 @@ fi
 
 for k in "${chosen[@]}"; do
   case "$k" in
-    base)
-      deploy_link "$ROOT/config/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
-      ;;
     nvim)
-      ensure_local_bin_path
-      deploy_link "$ROOT/config/nvim" "$HOME/.config/nvim"
       if ! command -v nvim >/dev/null 2>&1; then
         "$ROOT/scripts/linux/update-nvim" || echo "Peringatan: Neovim belum terpasang." >&2
       fi
-      if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
-        deploy_link "$(command -v fdfind)" "$HOME/.local/bin/fd"
-      fi
-      ;;
-    opencode)
-      deploy_link "$ROOT/config/opencode" "$HOME/.config/opencode"
-      ;;
-    scripts)
-      ensure_local_bin_path
-      deploy_scripts
-      ;;
-    env)
-      ensure_local_bin_path
-      mkdir -p "$HOME/.config/sops/age"
-      deploy_link "$ROOT/env/load.sh" "$HOME/.local/bin/dotfiles-env"
-      echo "Isi env/.sops.yaml dengan public key age, lalu source ~/.local/bin/dotfiles-env [app]."
       ;;
   esac
 done
 
-if [ -d "$BACKUP_DIR" ]; then
-  echo "Backup config lama: $BACKUP_DIR"
-fi
-echo "Selesai: ${chosen[*]}"
+echo "Selesai pasang paket: ${chosen[*]}"
+echo "Lanjut deploy config: ./deploy.sh ${chosen[*]}"

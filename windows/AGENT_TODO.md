@@ -6,7 +6,8 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 
 - Branch kerja: `feat/restructure-dotfiles`, target PR draft ke `main`.
 - PR: https://github.com/SonyPradana/dotfiles/pull/2
-- Root installer Windows: `install.ps1` (skeleton).
+- Installer paket Windows: `install.ps1` (skeleton).
+- Deploy/update config Windows: `deploy.ps1` (skeleton).
 - Config Windows yang sudah disimpan: `windows/scoop.json`, `windows/terminal/settings.json`, `windows/powershell/profile.ps1`.
 - Config yang sengaja dikomentari untuk diisi dari Windows: `config/wezterm/wezterm.lua`, `config/starship.toml`.
 - `extras/vscode/` masih skeleton; `extras/php/windows/` dan `extras/toolchain/windows/` masih skeleton.
@@ -14,6 +15,7 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 ## Keputusan final yang harus diikuti
 
 - Tanpa chezmoi. Native config + PowerShell/shell script.
+- Dipisah: `install.ps1` hanya pasang paket/aplikasi lewat Scoop; `deploy.ps1` hanya pasang/update config, backup, junction/hardlink, dan PATH. Komponen dan menu sama.
 - Jangan tambahkan config git pribadi (`config/git` sudah dihapus). Jangan menyimpan nama/email, token, atau credential helper permanen.
 - Jangan menyimpan `.bashrc`, `.zshrc`, `.profile`, atau shell config pribadi lain.
 - OpenCode disimpan lengkap tanpa secret; API key lewat env SOPS.
@@ -37,32 +39,36 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
    - `extras/toolchain/windows/setup.ps1`: helper Scoop Rust/MinGW cadangan.
    - `scripts/windows/update-scoop.ps1`: implementasi update Scoop + aplikasi.
 
-2. Implement `install.ps1` dengan perilaku setara `install.sh`:
+2. Implement `install.ps1` (paket saja):
    - Menu pilihan nomor interaktif, menerima argumen posisional, dan `-Full`.
    - Komponen inti minimal: `base`, `nvim`, `opencode`, `scripts`, `env`.
    - Komponen opsional hanya setelah confignya siap: `wezterm`, `vscode`, `php`, `toolchain`.
    - Jangan tampilkan Apache/MariaDB/Termux.
    - Default menu kosong untuk aman. `-Full` memilih semua dan install paket Scoop sekaligus.
    - Prompt paket Scoop sekali per ringkasan, bukan per aplikasi.
-   - Backup target lama ke `%USERPROFILE%\.dotfiles-backup\<timestamp>\` sebelum mengganti.
    - Aplikasi lewat Scoop dari `windows/scoop.json`; cek nama paket/bucket saat verifikasi.
-   - Direktori config pakai junction; file pakai hardlink dengan fallback copy.
-   - Pastikan `%USERPROFILE%\bin` masuk user PATH bila deploy helper/env; Scoop shims sudah di PATH.
-   - Jangan minta admin kalau bisa user-local.
+   - Jangan deploy config, backup, atau mengubah PATH di script ini.
 
-3. Target deploy Windows yang direncanakan:
-   - `config/nvim` -> `%LOCALAPPDATA%\nvim`
-   - `config/opencode` -> `%USERPROFILE%\.config\opencode`
-   - `config/lazygit/config.yml` -> `%USERPROFILE%\.config\lazygit\config.yml` (verifikasi path lazygit Windows)
-   - `config/wezterm` -> `%USERPROFILE%\.config\wezterm`
-   - `config/starship.toml` -> `%USERPROFILE%\.config\starship.toml`
-   - `windows/powershell/profile.ps1` -> `$PROFILE` aktif (backup dulu; cek beda Windows PowerShell vs PowerShell 7)
-   - `windows/terminal/settings.json` -> `%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json` dengan backup
-   - `scripts/windows` helper -> `%USERPROFILE%\bin`
-   - `env/load.ps1` -> `%USERPROFILE%\bin\dotfiles-env.ps1`
-   - `extras/vscode/settings.json` -> `%APPDATA%\Code\User\settings.json` dengan backup
-   - `extras/php` memakai Scoop; config PHP per versi di folder persist Scoop
-   - `extras/toolchain` hanya manual extras
+3. Implement `deploy.ps1` (config saja):
+   - Menu dan komponen sama dengan `install.ps1`; dukung argumen posisional dan `-Full`.
+   - Backup target lama ke `%USERPROFILE%\.dotfiles-backup\<timestamp>\` sebelum mengganti.
+   - Direktori config pakai junction; file pakai hardlink dengan fallback copy.
+   - Idempotent: target yang sudah menunjuk ke repo di-skip tanpa backup ulang.
+   - Pastikan `%USERPROFILE%\bin` masuk user PATH bila deploy helper/env; Scoop shims sudah di PATH.
+   - Jangan install paket Scoop di script ini.
+   - Target deploy yang direncanakan:
+     - `config/nvim` -> `%LOCALAPPDATA%\nvim`
+     - `config/opencode` -> `%USERPROFILE%\.config\opencode`
+     - `config/lazygit/config.yml` -> `%USERPROFILE%\.config\lazygit\config.yml` (verifikasi path lazygit Windows)
+     - `config/wezterm` -> `%USERPROFILE%\.config\wezterm`
+     - `config/starship.toml` -> `%USERPROFILE%\.config\starship.toml`
+     - `windows/powershell/profile.ps1` -> `$PROFILE` aktif (backup dulu; cek beda Windows PowerShell vs PowerShell 7)
+     - `windows/terminal/settings.json` -> `%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json` dengan backup
+     - `scripts/windows` helper -> `%USERPROFILE%\bin`
+     - `env/load.ps1` -> `%USERPROFILE%\bin\dotfiles-env.ps1`
+     - `extras/vscode/settings.json` -> `%APPDATA%\Code\User\settings.json` dengan backup
+     - `extras/php` memakai Scoop; config PHP per versi di folder persist Scoop
+     - `extras/toolchain` hanya manual extras
 
 4. PHP Windows:
    - `scoop bucket add versions`
@@ -75,6 +81,7 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 5. Verifikasi:
    - parse semua `.ps1` (AST parser PowerShell)
    - smoke test di user Windows asli dengan HOME/USERPROFILE sementara bila memungkinkan, backup target asli
+   - cek install paket tidak menyentuh config; deploy config tidak memanggil Scoop
    - cek `php -v`, `scoop reset`, font terdaftar, Windows Terminal settings valid JSON
    - update README Windows dan status PR
    - jangan commit token/secret/config pribadi
@@ -91,8 +98,9 @@ Baca dulu windows/AGENT_TODO.md dan README.md. Bagian Linux sudah selesai dan te
 Kerjakan:
 1. Isi config Windows terbaru dari mesin ini: config/wezterm/wezterm.lua, config/starship.toml, extras/vscode/settings.json, fonts/install.ps1.
 2. Implement env/load.ps1 untuk env/common.env + env/groups/<app>.env dengan SOPS dotenv.
-3. Implement install.ps1: menu nomor interaktif, argumen posisional, -Full, Scoop dari windows/scoop.json, backup ke %USERPROFILE%\.dotfiles-backup\<timestamp>\, junction/hardlink deploy, pastikan %USERPROFILE%\bin di user PATH.
-4. Implement helper Windows: scripts/windows/update-scoop.ps1, extras/php/windows/setup.ps1 (Scoop versions bucket + scoop reset, tanpa Apache/MariaDB), extras/toolchain/windows/setup.ps1 (Scoop rust + mingw, hanya extras cadangan).
-5. Jangan tambah config git pribadi, shell rc pribadi, Apache/MariaDB, atau Termux. Termux ditahan. PHP Windows wajib lewat Scoop, bukan zip manual/junction. Tree-sitter default prebuilt.
-6. Verifikasi semua PowerShell, smoke test aman dengan backup, update README Windows dan checklist PR, commit + push ke branch yang sama. Jangan commit secret.
+3. Implement install.ps1 (paket saja): menu nomor interaktif, argumen posisional, -Full, Scoop dari windows/scoop.json. Jangan deploy config di script ini.
+4. Implement deploy.ps1 (config saja): menu yang sama, backup ke %USERPROFILE%\.dotfiles-backup\<timestamp>\, junction/hardlink/copy fallback, pastikan %USERPROFILE%\bin di user PATH, idempotent. Jangan install paket Scoop di script ini.
+5. Implement helper Windows: scripts/windows/update-scoop.ps1, extras/php/windows/setup.ps1 (Scoop versions bucket + scoop reset, tanpa Apache/MariaDB), extras/toolchain/windows/setup.ps1 (Scoop rust + mingw, hanya extras cadangan).
+6. Jangan tambah config git pribadi, shell rc pribadi, Apache/MariaDB, atau Termux. Termux ditahan. PHP Windows wajib lewat Scoop, bukan zip manual/junction. Tree-sitter default prebuilt.
+7. Verifikasi semua PowerShell, smoke test aman dengan backup, update README Windows dan checklist PR, commit + push ke branch yang sama. Jangan commit secret.
 ```

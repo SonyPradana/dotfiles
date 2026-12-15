@@ -21,12 +21,29 @@ Aturan:
 ## Setup awal
 
 1. Pasang `age` dan `sops`.
-2. Buat key age:
-   ```bash
-   mkdir -p ~/.config/sops/age
-   age-keygen -o ~/.config/sops/age/keys.txt
-   chmod 600 ~/.config/sops/age/keys.txt
-   ```
+
+Linux: `sudo apt-get install age`; pasang `sops` dari rilis resmi bila apt tidak menyediakan.
+
+Windows: `scoop install sops extras/age` (bucket `main` dan `extras`).
+
+2. Buat key age.
+
+Linux:
+
+```bash
+mkdir -p ~/.config/sops/age
+age-keygen -o ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
+```
+
+Windows:
+
+```powershell
+mkdir "$env:APPDATA\sops\age" -Force
+age-keygen -o "$env:APPDATA\sops\age\keys.txt"
+$env:SOPS_AGE_KEY_FILE = "$env:APPDATA\sops\age\keys.txt"
+```
+
 3. Salin public key (`age1...`) ke `env/.sops.yaml`, ganti `REPLACE_WITH_AGE_PUBLIC_KEY`.
 4. Private key tetap di luar repo. Jangan pernah commit.
 
@@ -41,7 +58,7 @@ EOF
 sops -e -i env/groups/app-a.env
 ```
 
-Memuat:
+Memuat di Linux:
 
 ```bash
 source env/load.sh app-a
@@ -53,6 +70,12 @@ Cek tanpa menampilkan nilai:
 
 ```bash
 test -n "$APP_A_API_KEY" && echo loaded
+```
+
+Memuat di Windows (setelah `load.ps1` diimplementasikan):
+
+```powershell
+.\env\load.ps1 app-a
 ```
 
 ## Global env
@@ -77,10 +100,18 @@ source env/load.sh app-a app-b
 
 ## Edit secret
 
+Linux:
+
 ```bash
 sops env/groups/app-a.env
 ```
 
+Windows:
+
+```powershell
+sops env\groups\app-a.env
+```
+
 SOPS membuka editor sementara, lalu enkripsi lagi saat disimpan.
 
-Catatan: `env/groups/<app>.env` yang masih plaintext jangan di-commit. Setelah `sops -e -i`, file aman di-commit.
+Catatan: `env/common.env` atau `env/groups/<app>.env` yang masih plaintext jangan di-commit. Setelah `sops -e -i`, file aman di-commit.
