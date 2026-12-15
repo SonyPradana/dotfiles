@@ -9,5 +9,3 @@ update-scoop.ps1
 ```
 
 Helper ini hanya menjalankan `scoop update` lalu `scoop update '*'`; tidak bootstrap maupun memasang paket baru.
-
-Lihat `windows/AGENT_TODO.md` untuk catatan lanjutan.

@@ -21,7 +21,7 @@ Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config 
 │   └── termux/                 # ditahan
 ├── env/                        # SOPS + age: common + groups
 ├── fonts/                      # daftar + downloader Nerd Font
-├── windows/                    # Scoop, Terminal, PowerShell, AGENT_TODO
+├── windows/                    # Scoop, Terminal, PowerShell
 ├── termux/                     # ditahan dulu
 └── extras/
     ├── php/                    # Linux Sury, Windows Scoop
