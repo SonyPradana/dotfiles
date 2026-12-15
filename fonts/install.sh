@@ -13,12 +13,16 @@ while IFS= read -r name; do
   name="${name%%#*}"
   name="$(echo "$name" | xargs)"
   [ -z "$name" ] && continue
+  asset="$name"
+  case "$name" in
+    BitstromWera) asset="BitstreamVeraSansMono" ;;
+  esac
   echo "Mengunduh font ${name}..."
-  url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/${name}.zip"
-  curl -fsSL -o "$tmp/${name}.zip" "$url"
+  url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/${asset}.zip"
+  curl -fsSL -o "$tmp/${asset}.zip" "$url"
   rm -rf "$dest_root/$name"
   mkdir -p "$dest_root/$name"
-  unzip -qo "$tmp/${name}.zip" -d "$dest_root/$name"
+  unzip -qo "$tmp/${asset}.zip" -d "$dest_root/$name"
 done < "$root/fonts.list"
 
 if command -v fc-cache >/dev/null; then

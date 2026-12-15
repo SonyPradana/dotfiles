@@ -1,16 +1,18 @@
 # Toolchain Windows (Scoop)
 
-Cadangan untuk build tool Rust/C kalau parser Tree-sitter prebuilt gagal.
-
-Contoh rencana saat di mesin Windows:
+Cadangan untuk build tool Rust/C kalau parser Tree-sitter prebuilt gagal. Tidak masuk installer inti dan tidak dipilih `-Full`.
 
 ```powershell
-scoop install rust
-scoop install mingw
+.\extras\toolchain\windows\setup.ps1
 ```
+
+Helper:
+- cek `rustc`/`cargo` dan `gcc`;
+- hanya memasang `rust` dan/atau `mingw` lewat Scoop bila command belum ada;
+- membutuhkan Scoop sudah terpasang (tidak bootstrap sendiri);
+- me-refresh PATH sesi berjalan lalu menampilkan lokasi command.
 
 Catatan:
 - `rust`/`rustup` dan `mingw` ada di bucket Scoop `main`.
-- Verifikasi nama paket dan PATH di mesin Windows.
 - `tree-sitter` sudah ada di grup `nvim` pada `windows/scoop.json`.
-- Jangan jadikan ini default install; ini hanya extras.
+- Default parser Tree-sitter tetap prebuilt; ini hanya extras cadangan.

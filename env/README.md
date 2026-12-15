@@ -9,7 +9,7 @@ env/
   groups/
     app-a.env             # terenkripsi
   load.sh
-  load.ps1                # skeleton TODO(windows)
+  load.ps1
 ```
 
 Aturan:
@@ -41,8 +41,9 @@ Windows:
 ```powershell
 mkdir "$env:APPDATA\sops\age" -Force
 age-keygen -o "$env:APPDATA\sops\age\keys.txt"
-$env:SOPS_AGE_KEY_FILE = "$env:APPDATA\sops\age\keys.txt"
 ```
+
+Loader Windows otomatis memakai `%APPDATA%\sops\age\keys.txt` bila ada. Kalau key disimpan di lokasi lain, set `$env:SOPS_AGE_KEY_FILE`; loader tidak menimpanya.
 
 3. Salin public key (`age1...`) ke `env/.sops.yaml`, ganti `REPLACE_WITH_AGE_PUBLIC_KEY`.
 4. Private key tetap di luar repo. Jangan pernah commit.
@@ -64,7 +65,15 @@ Memuat di Linux:
 source env/load.sh app-a
 ```
 
-Loader memuat `env/common.env` kalau ada, lalu `env/groups/app-a.env`. File didekripsi ke memori/stdout, tidak ditulis ke disk.
+Memuat di Windows:
+
+```powershell
+.\env\load.ps1 app-a
+# atau setelah deploy env (hardlink/copy ke %USERPROFILE%\bin\dotfiles-env.ps1):
+.\bin\dotfiles-env.ps1 app-a
+```
+
+Loader memuat `env/common.env` kalau ada, lalu `env/groups/<app>.env`. File didekripsi ke memori/stdout, tidak ditulis ke disk. Loader PowerShell mencari folder repo dari lokasi script atau hardlink (`fsutil hardlink list`), lalu fallback `$env:DOTFILES_ROOT` bila script di-copy ke volume/folder lain.
 
 Cek tanpa menampilkan nilai:
 
@@ -72,10 +81,8 @@ Cek tanpa menampilkan nilai:
 test -n "$APP_A_API_KEY" && echo loaded
 ```
 
-Memuat di Windows (setelah `load.ps1` diimplementasikan):
-
 ```powershell
-.\env\load.ps1 app-a
+if ($env:APP_A_API_KEY) { "loaded" }
 ```
 
 ## Global env
@@ -92,10 +99,18 @@ Memuat global saja:
 source env/load.sh
 ```
 
+```powershell
+.\env\load.ps1
+```
+
 Memuat global + beberapa app:
 
 ```bash
 source env/load.sh app-a app-b
+```
+
+```powershell
+.\env\load.ps1 app-a app-b
 ```
 
 ## Edit secret

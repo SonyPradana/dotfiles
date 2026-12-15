@@ -38,7 +38,13 @@ Extension dipasang terpisah per versi, misal `php8.2-mysql`, `php8.2-mbstring`, 
 
 ## Windows
 
-Lihat `windows/README.md`. Ringkasnya: pakai Scoop, bukan zip manual.
+Lihat `windows/README.md`. Ringkasnya: pakai Scoop bucket `versions`, bukan zip manual.
+
+```powershell
+.\extras\php\windows\setup.ps1 8.2 8.3
+```
+
+Versi pertama yang disebut menjadi aktif. Tidak masuk install inti maupun `-Full`.
 
 ## Catatan
 

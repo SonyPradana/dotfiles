@@ -2,18 +2,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KEYS=(base nvim opencode scripts env)
-ORDER=(base lazyvim nvim opencode scripts env)
+KEYS=(base nvim scripts env)
+ORDER=(base lazyvim nvim scripts env)
 LABELS=(
-  "Paket dasar (git, curl)"
+  "Paket dasar (git, curl, tar, Vite+)"
   "Neovim + dependensi"
-  "OpenCode"
   "Helper scripts"
   "Env SOPS + age"
 )
 declare -A SELECTED=()
 declare -A APT_PACKAGES=(
-  [base]="git curl"
+  [base]="git curl tar"
   [lazyvim]="git curl tar ripgrep fd-find fzf build-essential"
   [nvim]="git curl tar ripgrep fd-find fzf"
   [scripts]="git curl tar"
@@ -26,8 +25,22 @@ Pemakaian: ./install.sh [komponen...] [--full] [--lazyvim]
 Komponen: ${KEYS[*]}
 --lazyvim: pasang kebutuhan LazyVim (Neovim, git, curl, tar, C compiler, tree-sitter-cli, ripgrep, fd, fzf, lazygit).
 Script ini hanya memasang paket/aplikasi. Untuk memasang config, jalankan ./deploy.sh.
+Catatan: bun dan opencode dipasang manual/native di luar installer ini.
 Tanpa argumen: pilih nomor komponen secara interaktif.
 USAGE
+}
+
+install_viteplus() {
+  if command -v vp >/dev/null 2>&1; then
+    echo "Vite+ sudah ada: $(vp --version 2>/dev/null | head -n1)"
+    return 0
+  fi
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "Peringatan: curl belum ada; Vite+ dilewati." >&2
+    return 0
+  fi
+  echo "Memasang Vite+ (Node.js + pnpm)..."
+  curl -fsSL https://vite.plus | VP_NODE_MANAGER=yes bash
 }
 
 neovim_ready() {
@@ -136,6 +149,9 @@ fi
 
 for k in "${chosen[@]}"; do
   case "$k" in
+    base)
+      install_viteplus
+      ;;
     lazyvim)
       if ! neovim_ready; then
         "$ROOT/scripts/linux/update-nvim" || echo "Peringatan: Neovim belum terpasang." >&2
@@ -175,3 +191,4 @@ if [ "${#deploy_parts[@]}" -gt 0 ]; then
 else
   echo "Selesai paket dasar. Tidak ada config yang perlu dideploy untuk komponen ini."
 fi
+echo "Catatan: bun dan opencode dipasang manual/native di luar installer ini."

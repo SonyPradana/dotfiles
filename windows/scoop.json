@@ -1,13 +1,13 @@
 {
   "buckets": ["main", "extras", "versions"],
   "packages": {
-    "base": ["git", "lazygit"],
-    "wezterm": ["wezterm"],
+    "base": ["git", "extras/lazygit", "starship"],
+    "wezterm": ["extras/wezterm"],
     "nvim": ["neovim", "tree-sitter", "ripgrep", "fd", "fzf"],
-    "opencode": ["opencode"],
     "scripts": [],
-    "env": ["sops", "age"],
-    "vscode": ["vscode"],
-    "toolchain": ["rust", "mingw"]
+    "env": ["sops", "extras/age"],
+    "php": ["versions/php82", "extras/vcredist2022"],
+    "toolchain": ["rust", "mingw"],
+    "lazyvim": ["git", "neovim", "tree-sitter", "ripgrep", "fd", "fzf", "extras/lazygit", "mingw"]
   }
 }
