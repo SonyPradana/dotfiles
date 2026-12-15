@@ -91,11 +91,13 @@ Setelah script diisi, pemakaian direncanakan sama dengan Linux:
 # pasang paket/aplikasi via Scoop
 .\install.ps1
 .\install.ps1 base nvim opencode
+.\install.ps1 -LazyVim
 .\install.ps1 -Full
 
 # pasang/update config (junction/hardlink + backup)
 .\deploy.ps1
 .\deploy.ps1 base nvim opencode
+.\deploy.ps1 -LazyVim
 .\deploy.ps1 -Full
 ```
 
@@ -106,7 +108,7 @@ git pull
 .\deploy.ps1 -Full
 ```
 
-Rencana Windows: aplikasi lewat Scoop dari `windows/scoop.json`; config direktori pakai junction, file pakai hardlink dengan fallback copy; backup ke `%USERPROFILE%\.dotfiles-backup\<timestamp>\`; target Neovim `%LOCALAPPDATA%\nvim`. PHP lewat Scoop, bukan zip manual. WezTerm, Starship, VSCode, font, env PowerShell, dan installer diisi dari mesin Windows.
+Rencana Windows: aplikasi lewat Scoop dari `windows/scoop.json`; config direktori pakai junction, file pakai hardlink dengan fallback copy; backup ke `%USERPROFILE%\.dotfiles-backup\<timestamp>\`; target Neovim `%LOCALAPPDATA%\nvim`. `-LazyVim` memasang kebutuhan LazyVim lewat Scoop dan menyalin `config/nvim` ke `%LOCALAPPDATA%\nvim` dengan backup (bukan junction). OpenCode di repo hanya `opencode.jsonc`. PHP lewat Scoop, bukan zip manual. WezTerm, Starship, VSCode, font, env PowerShell, dan installer diisi dari mesin Windows.
 
 ## Env (SOPS + age)
 

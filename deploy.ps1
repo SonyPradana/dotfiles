@@ -15,7 +15,7 @@ TODO(windows): read windows/AGENT_TODO.md and implement config deployment only:
   base     -> PowerShell profile, Windows Terminal settings (backup)
   wezterm  -> ~/.config/wezterm + fonts/install.ps1
   nvim     -> %LOCALAPPDATA%\nvim
-  opencode -> %USERPROFILE%\.config\opencode
+  opencode -> %USERPROFILE%\.config\opencode\opencode.jsonc (hanya file config ini)
   scripts  -> helper scripts under %USERPROFILE%\bin
   env      -> env loader under %USERPROFILE%\bin + ~/.config/sops/age
   vscode   -> copy extras/vscode/settings.json with backup

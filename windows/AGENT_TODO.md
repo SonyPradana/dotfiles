@@ -19,7 +19,7 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 - Flag `-LazyVim` disiapkan sebagai padanan `--lazyvim`: `install.ps1 -LazyVim` memasang kebutuhan resmi LazyVim; `deploy.ps1 -LazyVim` menyalin `config/nvim` ke `%LOCALAPPDATA%\nvim` dengan backup (bukan junction), mirip official.
 - Jangan tambahkan config git pribadi (`config/git` sudah dihapus). Jangan menyimpan nama/email, token, atau credential helper permanen.
 - Jangan menyimpan `.bashrc`, `.zshrc`, `.profile`, atau shell config pribadi lain.
-- OpenCode disimpan lengkap tanpa secret; API key lewat env SOPS.
+- OpenCode disimpan hanya `config/opencode/opencode.jsonc` tanpa secret; API key lewat env SOPS. Jangan bawa AGENTS/agents/commands/skills/plugins.
 - Neovim memakai LazyVim. PHPantom harus PATH-only: cari `phpantom_lsp` lewat `exepath`, tanpa path hardcoded.
 - Env memakai SOPS + age dengan struktur `env/common.env` dan `env/groups/<app>.env`; jangan buat contoh kalau tidak diminta. File `.env` asli harus terenkripsi sebelum commit.
 - PHP Windows memakai Scoop bucket `versions` + `scoop reset`, bukan zip manual/junction buatan sendiri. Build Scoop sudah Thread Safe x64.
@@ -91,15 +91,21 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 Gunakan prompt ini di sesi agent Windows:
 
 ```text
-Lanjutkan bagian Windows dari repo dotfiles SonyPradana/dotfiles, branch feat/restructure-dotfiles (PR draft #2 ke main).
+Lanjutkan bagian Windows dari repo dotfiles SonyPradana/dotfiles, branch feat/restructure-dotfiles (PR draft #2 ke main, commit terbaru 2f2512e).
 
 Baca dulu windows/AGENT_TODO.md dan README.md. Bagian Linux sudah selesai dan terverifikasi di Armbian. Fokus sekarang mengisi semua script/config Windows yang masih skeleton TODO(windows).
+
+Acuan dari bagian Linux yang sudah selesai:
+- install.sh hanya pasang paket/aplikasi; deploy.sh hanya pasang/update config, backup, symlink, dan PATH. Jangan campur keduanya.
+- Komponen deploy Linux: nvim, opencode, scripts, env. Config pribadi htop/lazygit sudah dihapus dari PR.
+- OpenCode di repo hanya config/opencode/opencode.jsonc; AGENTS/agents/commands/skills/plugins tidak ikut.
+- Flag --lazyvim sudah ada: install.sh --lazyvim memasang kebutuhan resmi LazyVim (Neovim >= 0.11.2, git, curl, tar, C compiler, tree-sitter-cli, ripgrep, fd, fzf, lazygit); deploy.sh --lazyvim backup lalu copy config/nvim ke ~/.config/nvim (bukan symlink), mirip official LazyVim. Padanan Windows: install.ps1 -LazyVim memasang paket Scoop yang dibutuhkan LazyVim; deploy.ps1 -LazyVim backup lalu copy config/nvim ke %LOCALAPPDATA%\nvim (bukan junction).
 
 Kerjakan:
 1. Isi config Windows terbaru dari mesin ini: config/wezterm/wezterm.lua, config/starship.toml, extras/vscode/settings.json, fonts/install.ps1.
 2. Implement env/load.ps1 untuk env/common.env + env/groups/<app>.env dengan SOPS dotenv.
-3. Implement install.ps1 (paket saja): menu nomor interaktif, argumen posisional, -Full, Scoop dari windows/scoop.json. Jangan deploy config di script ini.
-4. Implement deploy.ps1 (config saja): menu yang sama, backup ke %USERPROFILE%\.dotfiles-backup\<timestamp>\, junction/hardlink/copy fallback, pastikan %USERPROFILE%\bin di user PATH, idempotent. Jangan install paket Scoop di script ini.
+3. Implement install.ps1 (paket saja): menu nomor interaktif, argumen posisional, -Full, -LazyVim, Scoop dari windows/scoop.json. Jangan deploy config di script ini.
+4. Implement deploy.ps1 (config saja): menu yang sama, argumen posisional, -Full, -LazyVim (copy config/nvim, bukan junction), backup ke %USERPROFILE%\.dotfiles-backup\<timestamp>\, junction/hardlink/copy fallback, pastikan %USERPROFILE%\bin di user PATH, idempotent. Jangan install paket Scoop di script ini.
 5. Implement helper Windows: scripts/windows/update-scoop.ps1, extras/php/windows/setup.ps1 (Scoop versions bucket + scoop reset, tanpa Apache/MariaDB), extras/toolchain/windows/setup.ps1 (Scoop rust + mingw, hanya extras cadangan).
 6. Jangan tambah config git pribadi, shell rc pribadi, Apache/MariaDB, atau Termux. Termux ditahan. PHP Windows wajib lewat Scoop, bukan zip manual/junction. Tree-sitter default prebuilt.
 7. Verifikasi semua PowerShell, smoke test aman dengan backup, update README Windows dan checklist PR, commit + push ke branch yang sama. Jangan commit secret.
