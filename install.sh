@@ -32,7 +32,7 @@ usage() {
   cat <<USAGE
 Pemakaian: ./install.sh [komponen...] [--full]
 Komponen: ${KEYS[*]}
-Tanpa argumen: menu checkbox interaktif.
+Tanpa argumen: pilih nomor komponen secara interaktif.
 USAGE
 }
 
@@ -43,43 +43,35 @@ is_component() {
 }
 
 interactive_menu() {
-  local idx=0 key esc seq i k all n=${#KEYS[@]} pointer mark
+  local i k input token valid n=${#KEYS[@]}
+  local -a tokens
   while true; do
-    printf '\033[H\033[2J' >&2
-    printf 'Pilih komponen (panah atas/bawah, Space, a semua, Enter pasang, q batal)\n\n' >&2
+    printf '\nPilih komponen:\n\n' >&2
     for ((i = 0; i < n; i++)); do
-      mark="[ ]"
-      [ "${SELECTED[${KEYS[$i]}]:-0}" = "1" ] && mark="[x]"
-      pointer="  "
-      [ "$i" -eq "$idx" ] && pointer="> "
-      printf '%s%s %s\n' "$pointer" "$mark" "${LABELS[$i]}" >&2
+      printf '  %d) %s\n' "$((i + 1))" "${LABELS[$i]}" >&2
     done
-    IFS= read -rsn1 key
-    case "$key" in
-      $'\x1b')
-        IFS= read -rsn1 -t 0.05 esc || true
-        if [ "$esc" = "[" ]; then
-          IFS= read -rsn1 -t 0.05 seq || true
-          case "$seq" in
-            A) idx=$(((idx - 1 + n) % n)) ;;
-            B) idx=$(((idx + 1) % n)) ;;
-          esac
-        fi
-        ;;
-      ' ')
-        k="${KEYS[$idx]}"
-        if [ "${SELECTED[$k]:-0}" = "1" ]; then SELECTED[$k]=0; else SELECTED[$k]=1; fi
-        ;;
-      a|A)
-        all=1
-        for k in "${KEYS[@]}"; do [ "${SELECTED[$k]:-0}" = "1" ] || all=0; done
-        for k in "${KEYS[@]}"; do
-          if [ "$all" -eq 1 ]; then SELECTED[$k]=0; else SELECTED[$k]=1; fi
-        done
-        ;;
-      ''|$'\n'|$'\r') break ;;
-      q|Q) echo "Dibatalkan." >&2; exit 0 ;;
-    esac
+    printf '\nNomor (pisahkan koma, contoh 1,3,5), a = semua, Enter = batal: ' >&2
+    IFS= read -r input || input=""
+    input="${input//[[:space:]]/}"
+    if [ -z "$input" ]; then return 0; fi
+    if [ "$input" = "a" ] || [ "$input" = "A" ]; then
+      for k in "${KEYS[@]}"; do SELECTED[$k]=1; done
+      return 0
+    fi
+    valid=1
+    IFS=',' read -ra tokens <<< "$input"
+    for token in "${tokens[@]}"; do
+      if ! [[ "$token" =~ ^[0-9]+$ ]] || [ "$token" -lt 1 ] || [ "$token" -gt "$n" ]; then
+        echo "Pilihan tidak valid: '$token'. Masukkan angka 1-$n." >&2
+        valid=0
+        break
+      fi
+    done
+    if [ "$valid" -eq 1 ]; then
+      for token in "${tokens[@]}"; do SELECTED["${KEYS[$((token - 1))]}"]=1; done
+      return 0
+    fi
+    for k in "${KEYS[@]}"; do SELECTED[$k]=0; done
   done
 }
 
@@ -152,7 +144,7 @@ apt_list=""
 for k in "${chosen[@]}"; do
   if [ -n "${APT_PACKAGES[$k]:-}" ]; then apt_list="$apt_list ${APT_PACKAGES[$k]}"; fi
 done
-apt_list="$(echo "$apt_list" | xargs)"
+apt_list="$(echo "$apt_list" | tr ' ' '\n' | awk 'NF && !seen[$0]++' | xargs)"
 install_pkgs=0
 if [ -n "$apt_list" ]; then
   if [ "$FULL" -eq 1 ]; then

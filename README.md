@@ -6,8 +6,8 @@ Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config 
 
 ```
 .
-├── install.sh                  # installer Linux, checkbox interaktif
-├── install.ps1                 # installer Windows, checkbox interaktif
+├── install.sh                  # installer Linux, pilih nomor interaktif
+├── install.ps1                 # installer Windows (skeleton)
 ├── config/
 │   ├── nvim/                   # LazyVim
 │   ├── opencode/
@@ -37,7 +37,7 @@ Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config 
 
 Linux/Armbian:
 ```bash
-./install.sh                         # checkbox interaktif
+./install.sh                         # pilih nomor interaktif
 ./install.sh base nvim opencode env  # pilih komponen lewat argumen
 ./install.sh --full                  # semua komponen + paket
 ```
@@ -47,7 +47,19 @@ Windows (PowerShell): masih skeleton. Script Windows berisi komentar TODO untuk 
 .\install.ps1
 ```
 
-Komponen: `base`, `wezterm`, `nvim`, `opencode`, `scripts`, `env`, `vscode`, `php`, `apache`, `mariadb`.
+Komponen:
+1. `base` — git, starship, lazygit
+2. `wezterm` — WezTerm + font Nerd Font
+3. `nvim` — Neovim (LazyVim)
+4. `opencode` — OpenCode
+5. `scripts` — helper scripts
+6. `env` — SOPS + age
+7. `vscode` — extras VSCode
+8. `php` — extras PHP
+9. `apache` — extras Apache
+10. `mariadb` — extras MariaDB
+
+Menu interaktif menerima nomor dipisah koma, misal `1,3,5`, `a` untuk semua, Enter untuk batal.
 
 Installer hanya menyentuh komponen yang dipilih. Target lama dibackup ke `~/.dotfiles-backup/<timestamp>/`. Paket aplikasi ditanyakan sekali dalam bentuk ringkasan. Default menu kosong supaya aman di PC kantor.
 

@@ -3,7 +3,7 @@
 Windows installer skeleton for the dotfiles.
 
 TODO(windows): implement this following install.sh behavior:
-- interactive checkbox menu with components: base, wezterm, nvim, opencode,
+- interactive numbered list selection with components: base, wezterm, nvim, opencode,
   scripts, env, vscode, php, apache, mariadb
 - positional components and -Full mode
 - Scoop bootstrap + package list from windows/scoop.json
