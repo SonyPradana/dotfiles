@@ -3,29 +3,20 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-KEYS=(base wezterm nvim opencode scripts env vscode php apache mariadb)
+KEYS=(base nvim opencode scripts env)
 LABELS=(
-  "Config dasar (git, starship, lazygit)"
-  "WezTerm + font Nerd Font"
+  "Config dasar (lazygit)"
   "Neovim (LazyVim)"
   "OpenCode"
   "Helper scripts"
   "Env SOPS + age"
-  "Extras VSCode"
-  "Extras PHP"
-  "Extras Apache"
-  "Extras MariaDB"
 )
 declare -A SELECTED=()
 declare -A APT_PACKAGES=(
   [base]="git curl"
-  [wezterm]="unzip fontconfig"
   [nvim]="git curl tar ripgrep fd-find fzf"
   [scripts]="git curl tar"
   [env]="age"
-  [php]="php-cli php-mysql composer"
-  [apache]="apache2"
-  [mariadb]="mariadb-server"
 )
 
 usage() {
@@ -75,32 +66,21 @@ interactive_menu() {
   done
 }
 
+backup_path() {
+  local dst="$1"
+  local rel="${dst#"$HOME"/}"
+  mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+  mv "$dst" "$BACKUP_DIR/$rel"
+}
+
 deploy_link() {
   local src="$1" dst="$2"
   if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then return 0; fi
   if [ -e "$dst" ] || [ -L "$dst" ]; then
-    local rel="${dst#"$HOME"/}"
-    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-    mv "$dst" "$BACKUP_DIR/$rel"
+    backup_path "$dst"
   fi
   mkdir -p "$(dirname "$dst")"
   ln -s "$src" "$dst"
-}
-
-deploy_copy() {
-  local src="$1" dst="$2"
-  mkdir -p "$(dirname "$dst")"
-  if [ -L "$dst" ]; then
-    local rel="${dst#"$HOME"/}"
-    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-    mv "$dst" "$BACKUP_DIR/$rel"
-  elif [ -e "$dst" ]; then
-    if cmp -s "$src" "$dst"; then return 0; fi
-    local rel="${dst#"$HOME"/}"
-    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-    mv "$dst" "$BACKUP_DIR/$rel"
-  fi
-  cp "$src" "$dst"
 }
 
 deploy_scripts() {
@@ -109,9 +89,29 @@ deploy_scripts() {
   for f in "$ROOT"/scripts/linux/*; do
     [ -f "$f" ] || continue
     [ "$(basename "$f")" = "README.md" ] && continue
-    chmod +x "$f"
+    [ -x "$f" ] || chmod +x "$f"
     deploy_link "$f" "$HOME/.local/bin/$(basename "$f")"
   done
+}
+
+ensure_local_bin_path() {
+  local rc="$HOME/.bashrc"
+  local marker="# dotfiles: ensure ~/.local/bin in PATH"
+  if [ -f "$rc" ] && grep -qF "$marker" "$rc"; then return 0; fi
+  mkdir -p "$HOME"
+  if [ -e "$rc" ]; then
+    local rel="${rc#"$HOME"/}"
+    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    cp -p "$rc" "$BACKUP_DIR/$rel"
+  fi
+  cat >> "$rc" <<'EOF'
+
+# dotfiles: ensure ~/.local/bin in PATH
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+EOF
 }
 
 FULL=0
@@ -163,47 +163,30 @@ fi
 for k in "${chosen[@]}"; do
   case "$k" in
     base)
-      deploy_link "$ROOT/config/git/config" "$HOME/.gitconfig"
-      deploy_link "$ROOT/config/starship.toml" "$HOME/.config/starship.toml"
       deploy_link "$ROOT/config/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
       ;;
-    wezterm)
-      deploy_link "$ROOT/config/wezterm" "$HOME/.config/wezterm"
-      "$ROOT/fonts/install.sh" || echo "Peringatan: font gagal dipasang. Jalankan ulang fonts/install.sh." >&2
-      ;;
     nvim)
+      ensure_local_bin_path
       deploy_link "$ROOT/config/nvim" "$HOME/.config/nvim"
       if ! command -v nvim >/dev/null 2>&1; then
         "$ROOT/scripts/linux/update-nvim" || echo "Peringatan: Neovim belum terpasang." >&2
       fi
       if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
-        mkdir -p "$HOME/.local/bin"
-        ln -sfn "$(command -v fdfind)" "$HOME/.local/bin/fd"
+        deploy_link "$(command -v fdfind)" "$HOME/.local/bin/fd"
       fi
       ;;
     opencode)
       deploy_link "$ROOT/config/opencode" "$HOME/.config/opencode"
       ;;
     scripts)
+      ensure_local_bin_path
       deploy_scripts
       ;;
     env)
+      ensure_local_bin_path
       mkdir -p "$HOME/.config/sops/age"
       deploy_link "$ROOT/env/load.sh" "$HOME/.local/bin/dotfiles-env"
-      echo "Isi env/.sops.yaml dengan public key age, lalu source ~/.local/bin/dotfiles-env."
-      ;;
-    vscode)
-      deploy_copy "$ROOT/extras/vscode/settings.default.json" "$HOME/.config/Code/User/settings.json"
-      ;;
-    php)
-      deploy_link "$ROOT/extras/php/config/php.ini" "$HOME/.php/config/php.ini"
-      ;;
-    apache)
-      deploy_link "$ROOT/extras/apache/config/httpd.conf" "$HOME/.apache/config/httpd.conf"
-      ;;
-    mariadb)
-      deploy_link "$ROOT/extras/mariadb/config/my.ini" "$HOME/.mariadb/config/my.ini"
-      mkdir -p "$HOME/.mariadb/data"
+      echo "Isi env/.sops.yaml dengan public key age, lalu source ~/.local/bin/dotfiles-env [app]."
       ;;
   esac
 done

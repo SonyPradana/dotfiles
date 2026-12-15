@@ -1,15 +1,5 @@
-local candidates = {
-  vim.fn.exepath("phpantom_lsp"),
-  vim.fs.normalize("~/www/phpantom_lsp/target/release/phpantom_lsp"),
-}
-local phpantom = nil
-for _, path in ipairs(candidates) do
-  if path ~= "" and vim.fn.executable(path) == 1 then
-    phpantom = path
-    break
-  end
-end
-if not phpantom then
+local phpantom = vim.fn.exepath("phpantom_lsp")
+if phpantom == "" then
   return {}
 end
 
@@ -25,10 +15,10 @@ return {
         phptools = { enabled = false },
 
         -- Tambahkan PHPantom
-        phpantom = {
+        phpantom_lsp = {
           cmd = { phpantom },
           filetypes = { "php" },
-          root_markers = { "composer.json", ".git" },
+          root_markers = { ".phpantom.toml", ".git", "composer.json" },
         },
       },
     },

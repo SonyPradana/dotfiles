@@ -1,14 +1,16 @@
-add_newline = false
-
-format = "$directory$git_branch$git_status$character"
-
-[character]
-success_symbol = "[❯](purple)"
-error_symbol = "[❯](red)"
-
-[directory]
-truncation_length = 3
-truncate_to_repo = true
-
-[git_branch]
-format = "on [$symbol$branch]($style) "
+# TODO(windows): isi config Starship terbaru dari mesin Windows.
+# Skeleton ini sengaja dikomentari; installer Linux belum menyentuhnya.
+# add_newline = false
+#
+# format = "$directory$git_branch$git_status$character"
+#
+# [character]
+# success_symbol = "[❯](purple)"
+# error_symbol = "[❯](red)"
+#
+# [directory]
+# truncation_length = 3
+# truncate_to_repo = true
+#
+# [git_branch]
+# format = "on [$symbol$branch]($style) "

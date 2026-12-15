@@ -1,168 +1,132 @@
 # dotfiles
 
-Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config saja. Satu cabang `main` sebagai sumber utama. Tidak memakai chezmoi.
+Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config saja. Satu cabang `main` sebagai sumber utama. Tanpa chezmoi.
 
 ## Struktur
 
-```
+```text
 .
 ├── install.sh                  # installer Linux, pilih nomor interaktif
-├── install.ps1                 # installer Windows (skeleton)
+├── install.ps1                 # installer Windows (skeleton TODO)
 ├── config/
 │   ├── nvim/                   # LazyVim
-│   ├── opencode/
-│   ├── wezterm/wezterm.lua
-│   ├── starship.toml
+│   ├── opencode/               # config/agents/commands/skills aktif
 │   ├── lazygit/config.yml
-│   └── git/config
+│   ├── wezterm/wezterm.lua     # skeleton TODO(windows)
+│   └── starship.toml           # skeleton TODO(windows)
 ├── scripts/
 │   ├── linux/                  # update-lazygit, update-nvim
-│   ├── windows/                # helper PowerShell
-│   └── termux/
-├── env/                        # SOPS + age, loader shell/PowerShell
-├── windows/
-│   ├── scoop.json              # daftar paket Scoop per komponen
-│   ├── terminal/settings.json
-│   └── powershell/profile.ps1
-├── fonts/                      # downloader Nerd Font
-├── termux/                     # setup opsional Termux
+│   ├── windows/                # helper PowerShell (skeleton)
+│   └── termux/                 # ditahan
+├── env/                        # SOPS + age: common + groups
+├── fonts/                      # daftar + downloader Nerd Font
+├── windows/                    # Scoop, Terminal, PowerShell, AGENT_TODO
+├── termux/                     # ditahan dulu
 └── extras/
-    ├── php/
-    ├── apache/
-    ├── mariadb/
-    └── vscode/
+    ├── php/                    # Linux Sury, Windows Scoop
+    ├── toolchain/              # fallback Rust + C compiler
+    └── vscode/                 # skeleton TODO(windows)
 ```
 
-## Instal
+Tidak disimpan di repo: config git pribadi (nama/email/credential), shell rc pribadi, secret plaintext, state/log, dan file font.
 
-Linux/Armbian:
+## Instal Linux
+
 ```bash
 ./install.sh                         # pilih nomor interaktif
-./install.sh base nvim opencode env  # pilih komponen lewat argumen
-./install.sh --full                  # semua komponen + paket
+./install.sh base nvim opencode      # pilih komponen lewat argumen
+./install.sh --full                  # semua komponen inti + paket apt
 ```
 
-Windows (PowerShell): masih skeleton. Script Windows berisi komentar TODO untuk dilanjutkan agent di mesin Windows:
-```powershell
-.\install.ps1
-```
+Komponen inti:
+1. `base` — config lazygit
+2. `nvim` — Neovim LazyVim
+3. `opencode` — OpenCode
+4. `scripts` — helper `update-lazygit`, `update-nvim`
+5. `env` — loader SOPS + age
 
-Komponen:
-1. `base` — git, starship, lazygit
-2. `wezterm` — WezTerm + font Nerd Font
-3. `nvim` — Neovim (LazyVim)
-4. `opencode` — OpenCode
-5. `scripts` — helper scripts
-6. `env` — SOPS + age
-7. `vscode` — extras VSCode
-8. `php` — extras PHP
-9. `apache` — extras Apache
-10. `mariadb` — extras MariaDB
+Menu menerima nomor dipisah koma (`1,3,5`), `a` untuk semua, Enter untuk batal. Default kosong.
 
-Menu interaktif menerima nomor dipisah koma, misal `1,3,5`, `a` untuk semua, Enter untuk batal.
+Installer hanya menyentuh komponen yang dipilih. Target lama dibackup ke `~/.dotfiles-backup/<timestamp>/`. Paket aplikasi ditanyakan sekali sebagai ringkasan. Installer memastikan `~/.local/bin` ada di `PATH` lewat blok aman di `~/.bashrc` (file `.bashrc` lama dibackup).
 
-Installer hanya menyentuh komponen yang dipilih. Target lama dibackup ke `~/.dotfiles-backup/<timestamp>/`. Paket aplikasi ditanyakan sekali dalam bentuk ringkasan. Default menu kosong supaya aman di PC kantor.
-
-Linux: Neovim diunduh dari tarball resmi ke `~/.local/opt/nvim` dan symlink ke `~/.local/bin/nvim`. Helper dipasang ke `~/.local/bin`. Installer tidak menjalankan `sudo` kecuali kamu menyetujui prompt paket apt.
-
-Windows: skeleton tersedia. Paket Scoop direncanakan dari `windows/scoop.json`. Target Neovim nanti `%LOCALAPPDATA%\nvim`. Implementasi dan verifikasi dilakukan dari mesin Windows.
-
-## Helper
-
-- `scripts/linux/update-lazygit`: unduh rilis terbaru Linux x86_64/arm64 ke `~/.local/bin/lazygit`.
-- `scripts/linux/update-nvim`: unduh Neovim resmi x86_64/arm64 ke `~/.local/opt/nvim`, symlink `~/.local/bin/nvim`.
-- `scripts/windows/update-scoop.ps1`: `scoop update` lalu update semua aplikasi.
-- `update-lazygit` / `update-nvim` tersedia di PATH setelah komponen `scripts` dipilih.
-
-## Font
-
-Daftar font ada di `fonts/fonts.list` (default `JetBrainsMono`). Script mengunduh zip Nerd Font dari GitHub release tanpa compile.
-
-- Linux: `fonts/install.sh` memasang ke `~/.local/share/fonts/NerdFonts`.
-- Windows: `fonts/install.ps1` memasang ke `%LOCALAPPDATA%\Microsoft\Windows\Fonts` dan mendaftarkan font di registry user.
-
-File font tidak disimpan di repo.
+Linux: Neovim diunduh dari tarball resmi ke `~/.local/opt/nvim` dan symlink ke `~/.local/bin/nvim`. Helper dipasang ke `~/.local/bin`. Tidak ada `sudo` kecuali kamu setuju prompt apt.
 
 ## Env (SOPS + age)
 
-1. Buat key age. Simpan private key di luar repo.
-2. Isi public key di `env/.sops.yaml` (ganti `REPLACE_WITH_AGE_PUBLIC_KEY`).
-3. Salin `env/secrets.example.env` menjadi `env/secrets.env`, isi nilai rahasia.
-4. Enkripsi:
-   ```bash
-   sops -e -i env/secrets.env
-   ```
-5. Muat ke shell:
-   ```bash
-   source env/load.sh
-   ```
-   atau di PowerShell:
-   ```powershell
-   . .\env\load.ps1
-   ```
+Struktur:
 
-Private key tidak pernah masuk repo. `secrets.env` yang di-commit harus versi terenkripsi SOPS.
-
-## Extras
-
-Semua extras tidak dipasang oleh install inti kecuali komponennya dipilih.
-
-### PHP, Apache, MariaDB
-
-Windows memakai folder versi di home + junction:
-```
-~/.php/8.1/              # binary patch 8.1 terbaru
-~/.php/8.2/
-~/.php/php -> 8.1        # versi aktif
-~/.php/config/php.ini    # config bersama dulu
-
-~/.apache/2.4/
-~/.apache/apache -> 2.4
-~/.apache/config/httpd.conf
-
-~/.mariadb/10.11/
-~/.mariadb/mariadb -> 10.11
-~/.mariadb/config/my.ini
-~/.mariadb/data/
+```text
+env/
+  .sops.yaml
+  common.env              # opsional, terenkripsi
+  groups/
+    app-a.env             # terenkripsi
+  load.sh
+  load.ps1                # skeleton TODO(windows)
 ```
 
-Script Windows masih skeleton TODO. Rencana nama script:
-```powershell
-.\extras\php\windows\update-php.ps1 8.1
-.\extras\php\windows\use-php.ps1 8.1
-.\extras\apache\windows\update-apache.ps1 -Url <zip-url>
-.\extras\apache\windows\use-apache.ps1 2.4
-.\extras\mariadb\windows\update-mariadb.ps1 -Url <zip-url>
-.\extras\mariadb\windows\use-mariadb.ps1 10.11
-```
+Alur singkat:
 
-Apache + PHP module (Thread Safe x64):
-```apache
-LoadModule php_module "C:/Users/<user>/.php/php/php8apache2_4.dll"
-AddType application/x-httpd-php .php
-PHPIniDir "C:/Users/<user>/.php/config"
-DirectoryIndex index.php index.html
-```
-
-Linux/Termux menyediakan script opsional `extras/<stack>/linux/setup.sh` dan `extras/<stack>/termux/setup.sh`.
-
-### VSCode
-
-`extras/vscode/settings.default.json` dan `settings.parsinta.json` dari branch lama. Komponen `vscode` menyalin `settings.default.json` ke config VSCode user dengan backup.
-
-## Termux (opsional)
-
-Jalankan manual:
 ```bash
-./termux/setup.sh
+# setelah public key age diisi di env/.sops.yaml
+cat > env/groups/app-a.env <<'EOF'
+APP_A_API_KEY=
+EOF
+# isi nilai, lalu enkripsi
+sops -e -i env/groups/app-a.env
+
+source env/load.sh app-a
 ```
-Script memasang paket dasar, symlink config nvim/opencode, dan menyalin config sshd.
 
-## Status draft
+`load.sh` memuat `common.env` kalau ada, lalu `groups/<app>.env`. Detail di `env/README.md`.
 
-- Config inti berhasil disusun dari mesin Linux aktif.
-- Bagian yang diverifikasi sekarang hanya Linux/mesin ini.
-- Script Windows sengaja dibuat skeleton berkomentar (`TODO(windows)`) agar dilanjutkan agent di mesin Windows.
-- Config Windows (`windows/scoop.json`, Terminal settings, PowerShell profile) tetap disimpan.
-- Apache/MariaDB updater nanti menerima `-Url` atau `-ZipPath`; sumber rilis resmi dipastikan saat verifikasi Windows.
-- File lama Docker Nextcloud, Termux branch lama, dan VSCode branch lama tidak dipindahkan ke base.
+## PHP (extras)
+
+Tidak masuk install inti.
+
+- Linux: repo `packages.sury.org/php` + `php8.x-cli` + `update-alternatives`. Jangan pakai metapackage `php8.2` kalau Apache diabaikan. Script: `extras/php/linux/setup.sh 8.2`.
+- Windows: Scoop bucket `versions` + `scoop reset`. Detail: `extras/php/windows/README.md`.
+- Apache dan MariaDB tidak termasuk.
+
+## Toolchain (extras)
+
+Default tetap pakai parser Tree-sitter prebuilt. Kalau gagal, cadangan compile ada di `extras/toolchain/`:
+
+- Linux: rustup user-local + `gcc`/`make`.
+- Windows: Scoop `rust` + `mingw`.
+
+Di mesin Armbian ini `rustc`, `cargo`, `tree-sitter`, `gcc`, dan `make` sudah tersedia.
+
+## Windows
+
+Bagian Windows masih skeleton. Baca `windows/AGENT_TODO.md` untuk instruksi lanjutan dan prompt siap copy.
+
+Rencana Windows:
+- Aplikasi lewat Scoop dari `windows/scoop.json`.
+- Config direktori pakai junction; file pakai hardlink dengan fallback copy.
+- Target Neovim: `%LOCALAPPDATA%\nvim`.
+- PHP lewat Scoop, bukan zip manual.
+- WezTerm, Starship, VSCode, font, env PowerShell, dan installer diisi dari mesin Windows.
+
+## Helper Linux
+
+- `update-lazygit`: unduh rilis resmi Linux x86_64/arm64 ke `~/.local/bin/lazygit`.
+- `update-nvim`: unduh Neovim resmi x86_64/arm64 ke `~/.local/opt/nvim`, symlink `~/.local/bin/nvim`.
+
+## Font
+
+Daftar font di `fonts/fonts.list` (default `JetBrainsMono`). Script mengunduh zip Nerd Font resmi tanpa compile.
+
+- Linux: `fonts/install.sh` (belum dipanggil otomatis selama WezTerm masih skeleton).
+- Windows: `fonts/install.ps1` skeleton TODO(windows).
+
+## Termux
+
+Ditahan dulu untuk sementara. File `termux/` dibiarkan apa adanya.
+
+## Status
+
+- Config inti Linux sudah diverifikasi di mesin Armbian: `bash -n` dan test `install.sh` dengan HOME sementara.
+- Script Windows sengaja skeleton `TODO(windows)`; agent Windows lanjut dari `windows/AGENT_TODO.md`.
+- `env/.sops.yaml` masih placeholder public key age.
+- Unduhan aktual helper/font belum dijalankan di test.
