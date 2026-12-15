@@ -42,11 +42,9 @@ Linux/Armbian:
 ./install.sh --full                  # semua komponen + paket
 ```
 
-Windows (PowerShell):
+Windows (PowerShell): masih skeleton. Script Windows berisi komentar TODO untuk dilanjutkan agent di mesin Windows:
 ```powershell
 .\install.ps1
-.\install.ps1 base nvim opencode env
-.\install.ps1 -Full
 ```
 
 Komponen: `base`, `wezterm`, `nvim`, `opencode`, `scripts`, `env`, `vscode`, `php`, `apache`, `mariadb`.
@@ -55,7 +53,7 @@ Installer hanya menyentuh komponen yang dipilih. Target lama dibackup ke `~/.dot
 
 Linux: Neovim diunduh dari tarball resmi ke `~/.local/opt/nvim` dan symlink ke `~/.local/bin/nvim`. Helper dipasang ke `~/.local/bin`. Installer tidak menjalankan `sudo` kecuali kamu menyetujui prompt paket apt.
 
-Windows: aplikasi dipasang lewat Scoop dari `windows/scoop.json`. Config direktori memakai junction; file memakai hardlink dengan fallback copy. Target Neovim: `%LOCALAPPDATA%\nvim`.
+Windows: skeleton tersedia. Paket Scoop direncanakan dari `windows/scoop.json`. Target Neovim nanti `%LOCALAPPDATA%\nvim`. Implementasi dan verifikasi dilakukan dari mesin Windows.
 
 ## Helper
 
@@ -116,7 +114,7 @@ Windows memakai folder versi di home + junction:
 ~/.mariadb/data/
 ```
 
-Script Windows:
+Script Windows masih skeleton TODO. Rencana nama script:
 ```powershell
 .\extras\php\windows\update-php.ps1 8.1
 .\extras\php\windows\use-php.ps1 8.1
@@ -151,6 +149,8 @@ Script memasang paket dasar, symlink config nvim/opencode, dan menyalin config s
 ## Status draft
 
 - Config inti berhasil disusun dari mesin Linux aktif.
-- Script Windows (installer, Scoop, PHP/Apache/MariaDB, font, PowerShell) belum diuji di mesin Windows asli.
-- Apache/MariaDB updater menerima `-Url` atau `-ZipPath`; sumber rilis resmi akan dipastikan saat verifikasi Windows.
+- Bagian yang diverifikasi sekarang hanya Linux/mesin ini.
+- Script Windows sengaja dibuat skeleton berkomentar (`TODO(windows)`) agar dilanjutkan agent di mesin Windows.
+- Config Windows (`windows/scoop.json`, Terminal settings, PowerShell profile) tetap disimpan.
+- Apache/MariaDB updater nanti menerima `-Url` atau `-ZipPath`; sumber rilis resmi dipastikan saat verifikasi Windows.
 - File lama Docker Nextcloud, Termux branch lama, dan VSCode branch lama tidak dipindahkan ke base.

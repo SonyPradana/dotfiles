@@ -1,6 +1,5 @@
-$ErrorActionPreference = "Stop"
-if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
-    throw "scoop not found"
-}
-scoop update
-scoop update *
+# TODO(windows): implement scoop update helper:
+#   scoop update
+#   scoop update *
+Write-Error "Helper Windows belum diimplementasikan."
+exit 1
