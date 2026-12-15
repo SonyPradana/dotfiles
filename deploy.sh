@@ -3,9 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-KEYS=(base nvim opencode scripts env)
+KEYS=(nvim opencode scripts env)
 LABELS=(
-  "Config dasar (lazygit, htop)"
   "Neovim (LazyVim)"
   "OpenCode"
   "Helper scripts"
@@ -137,10 +136,6 @@ if [ "${#chosen[@]}" -eq 0 ]; then echo "Tidak ada komponen dipilih."; exit 0; f
 
 for k in "${chosen[@]}"; do
   case "$k" in
-    base)
-      deploy_link "$ROOT/config/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
-      deploy_link "$ROOT/config/htop/htoprc" "$HOME/.config/htop/htoprc"
-      ;;
     nvim)
       ensure_local_bin_path
       deploy_link "$ROOT/config/nvim" "$HOME/.config/nvim"

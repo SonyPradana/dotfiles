@@ -11,7 +11,7 @@ TODO(windows): read windows/AGENT_TODO.md and implement config deployment only:
 - ensure %USERPROFILE%\bin in user PATH for helper/env scripts
 - no Scoop package installation; for packages use install.ps1
 - config deployments:
-  base     -> lazygit config, PowerShell profile, Windows Terminal settings (backup)
+  base     -> PowerShell profile, Windows Terminal settings (backup)
   wezterm  -> ~/.config/wezterm + fonts/install.ps1
   nvim     -> %LOCALAPPDATA%\nvim
   opencode -> %USERPROFILE%\.config\opencode

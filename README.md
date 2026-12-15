@@ -12,9 +12,7 @@ Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config 
 ├── deploy.ps1                  # Windows: pasang/update config (skeleton TODO)
 ├── config/
 │   ├── nvim/                   # LazyVim
-│   ├── opencode/               # config/agents/commands/skills aktif
-│   ├── lazygit/config.yml
-│   ├── htop/htoprc
+│   ├── opencode/opencode.jsonc # config OpenCode saja
 │   ├── wezterm/wezterm.lua     # skeleton TODO(windows)
 │   └── starship.toml           # skeleton TODO(windows)
 ├── scripts/
@@ -44,7 +42,7 @@ Tidak disimpan di repo: config git pribadi (nama/email/credential), shell rc pri
 ```
 
 Komponen inti:
-1. `base` — paket dasar (`git`, `curl`, `htop`)
+1. `base` — paket dasar (`git`, `curl`)
 2. `nvim` — Neovim + dependensi (unduh Neovim resmi bila belum ada)
 3. `opencode` — OpenCode
 4. `scripts` — dependensi helper script
@@ -58,9 +56,11 @@ Menu menerima nomor dipisah koma (`1,3,5`), `a` untuk semua, Enter untuk batal. 
 
 ```bash
 ./deploy.sh                          # pilih nomor interaktif
-./deploy.sh base nvim opencode       # pilih komponen lewat argumen
-./deploy.sh --full                   # semua komponen inti
+./deploy.sh nvim opencode            # pilih komponen lewat argumen
+./deploy.sh --full                   # semua komponen deploy
 ```
+
+Komponen deploy Linux: `nvim`, `opencode`, `scripts`, `env`.
 
 `deploy.sh` hanya memasang/update config:
 - target lama dibackup ke `~/.dotfiles-backup/<timestamp>/`;

@@ -58,8 +58,7 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
    - Jangan install paket Scoop di script ini.
    - Target deploy yang direncanakan:
      - `config/nvim` -> `%LOCALAPPDATA%\nvim`
-     - `config/opencode` -> `%USERPROFILE%\.config\opencode`
-     - `config/lazygit/config.yml` -> `%USERPROFILE%\.config\lazygit\config.yml` (verifikasi path lazygit Windows)
+     - `config/opencode/opencode.jsonc` -> `%USERPROFILE%\.config\opencode\opencode.jsonc`
      - `config/wezterm` -> `%USERPROFILE%\.config\wezterm`
      - `config/starship.toml` -> `%USERPROFILE%\.config\starship.toml`
      - `windows/powershell/profile.ps1` -> `$PROFILE` aktif (backup dulu; cek beda Windows PowerShell vs PowerShell 7)

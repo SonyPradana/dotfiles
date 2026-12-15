@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KEYS=(base nvim opencode scripts env)
 LABELS=(
-  "Paket dasar (git, curl, htop)"
+  "Paket dasar (git, curl)"
   "Neovim + dependensi"
   "OpenCode"
   "Helper scripts"
@@ -12,7 +12,7 @@ LABELS=(
 )
 declare -A SELECTED=()
 declare -A APT_PACKAGES=(
-  [base]="git curl htop"
+  [base]="git curl"
   [nvim]="git curl tar ripgrep fd-find fzf"
   [scripts]="git curl tar"
   [env]="age"
@@ -125,4 +125,10 @@ for k in "${chosen[@]}"; do
 done
 
 echo "Selesai pasang paket: ${chosen[*]}"
-echo "Lanjut deploy config: ./deploy.sh ${chosen[*]}"
+deploy_chosen=()
+for k in "${chosen[@]}"; do [ "$k" = "base" ] || deploy_chosen+=("$k"); done
+if [ "${#deploy_chosen[@]}" -gt 0 ]; then
+  echo "Lanjut deploy config: ./deploy.sh ${deploy_chosen[*]}"
+else
+  echo "Selesai paket dasar. Tidak ada config yang perlu dideploy untuk komponen ini."
+fi
