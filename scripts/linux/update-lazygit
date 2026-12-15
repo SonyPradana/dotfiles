@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+install_dir="${HOME}/.local/bin"
+asset_arch=""
+case "$(uname -m)" in
+  x86_64) asset_arch="x86_64" ;;
+  aarch64|arm64) asset_arch="arm64" ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+version="$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest \
+  | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1)"
+current="$(lazygit --version 2>/dev/null | sed -n 's/.*version=\([^,]*\).*/\1/p' | sed 's/^v//')"
+
+if [ -n "$current" ] && [ "$version" = "$current" ]; then
+  echo "Lazygit sudah versi terbaru ($version)."
+  exit 0
+fi
+
+echo "Mengunduh Lazygit ${version} (${asset_arch})..."
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/lazygit.tar.gz" \
+  "https://github.com/jesseduffield/lazygit/releases/download/v${version}/lazygit_${version}_Linux_${asset_arch}.tar.gz"
+tar -C "$tmp" -xzf "$tmp/lazygit.tar.gz" lazygit
+mkdir -p "$install_dir"
+install -m 0755 "$tmp/lazygit" "$install_dir/lazygit"
+echo "Lazygit diperbarui ke versi ${version}."

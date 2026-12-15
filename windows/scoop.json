@@ -1,0 +1,12 @@
+{
+  "buckets": ["main", "extras", "versions"],
+  "packages": {
+    "base": ["git", "starship", "lazygit"],
+    "wezterm": ["wezterm"],
+    "nvim": ["neovim", "tree-sitter", "ripgrep", "fd", "fzf"],
+    "opencode": ["opencode"],
+    "scripts": [],
+    "env": ["sops", "age"],
+    "vscode": ["vscode"]
+  }
+}

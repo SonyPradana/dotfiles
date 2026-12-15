@@ -1,0 +1,8 @@
+node_modules/
+package.json
+package-lock.json
+bun.lock
+.caveman-active
+.caveman-mode-log.jsonl
+.caveman-opencode-ownership.json
+*.bak

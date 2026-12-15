@@ -1,0 +1,4 @@
+.DS_Store
+*.bak
+*.decrypted
+env/secrets.decrypted.*
