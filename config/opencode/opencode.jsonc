@@ -1,0 +1,83 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "aivokey/deepseek-v4.1-flash",
+  "plugins": [
+    "@dietrichgebert/ponytail"
+  ],
+  "providers": {
+    "aivokey": {
+      "name": "Aivokey",
+      "env": [
+        "AIVOKEY_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.aivokey.dev/v1"
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "family": "deepseekfree"
+        }
+      }
+    },
+    "tokenportal": {
+      "name": "TokenPortal",
+      "env": [
+        "TOKENPORTAL_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://tokenportal.id/v1"
+      },
+      "models": {
+        "deepseek-v4.1-flash-unli": {
+          "name": "Deepseek V4.1 Flash Unli",
+          "family": "deepseekfree",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": false
+            }
+          },
+          "limit": {
+            "context": 512000,
+            "output": 65536
+          }
+        },
+        "deepseek-unrestricted": {
+          "name": "DeepSeek Unrestricted",
+          "family": "deepseekfree",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}

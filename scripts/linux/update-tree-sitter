@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+install_root="${HOME}/.local/opt/tree-sitter"
+install_bin="${HOME}/.local/bin/tree-sitter"
+min_version="0.26.1"
+asset_arch=""
+case "$(uname -m)" in
+  x86_64) asset_arch="x64" ;;
+  aarch64|arm64) asset_arch="arm64" ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+version_ge() {
+  [ "$(printf '%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]
+}
+
+version="$(curl -fsSL https://api.github.com/repos/tree-sitter/tree-sitter/releases/latest \
+  | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1)"
+current="$(tree-sitter --version 2>/dev/null | awk '{print $2}')"
+
+if [ -n "$current" ] && [ "$version" = "$current" ]; then
+  echo "tree-sitter-cli sudah versi terbaru ($version)."
+  exit 0
+fi
+
+echo "Mengunduh tree-sitter-cli ${version} (${asset_arch})..."
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/tree-sitter.gz" \
+  "https://github.com/tree-sitter/tree-sitter/releases/download/v${version}/tree-sitter-linux-${asset_arch}.gz"
+gzip -dc "$tmp/tree-sitter.gz" > "$tmp/tree-sitter"
+chmod +x "$tmp/tree-sitter"
+
+if "$tmp/tree-sitter" --version >/dev/null 2>&1; then
+  mkdir -p "$(dirname "$install_bin")"
+  install -m 0755 "$tmp/tree-sitter" "$install_bin"
+  echo "tree-sitter-cli diperbarui ke versi ${version}."
+  exit 0
+fi
+
+if [ -n "$current" ] && version_ge "$current" "$min_version"; then
+  echo "Prebuilt tree-sitter ${version} tidak kompatibel dengan sistem ini; versi ${current} tetap dipakai." >&2
+  exit 0
+fi
+
+if command -v cargo >/dev/null 2>&1; then
+  echo "Prebuilt tidak kompatibel; build tree-sitter-cli ${version} via cargo..." >&2
+  cargo install --locked --version "$version" --root "$install_root" tree-sitter-cli
+  mkdir -p "$(dirname "$install_bin")"
+  ln -sfn "$install_root/bin/tree-sitter" "$install_bin"
+  echo "tree-sitter-cli diperbarui ke versi ${version} via cargo."
+  exit 0
+fi
+
+echo "Prebuilt tree-sitter ${version} tidak kompatibel dan cargo tidak ada. Pasang Rust (lihat extras/toolchain) lalu jalankan ulang." >&2
+exit 1

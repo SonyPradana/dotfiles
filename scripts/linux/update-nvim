@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+install_root="${HOME}/.local/opt/nvim"
+install_bin="${HOME}/.local/bin/nvim"
+asset_arch=""
+case "$(uname -m)" in
+  x86_64) asset_arch="x86_64" ;;
+  aarch64|arm64) asset_arch="arm64" ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+version="$(curl -fsSL https://api.github.com/repos/neovim/neovim/releases/latest \
+  | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1)"
+current="$(nvim --version 2>/dev/null | head -n1 | sed -n 's/^NVIM v\([0-9.]*\).*/\1/p')"
+
+if [ -n "$current" ] && [ "$version" = "$current" ]; then
+  echo "Neovim sudah versi terbaru ($version)."
+  exit 0
+fi
+
+echo "Mengunduh Neovim ${version} (${asset_arch})..."
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/nvim.tar.gz" \
+  "https://github.com/neovim/neovim/releases/download/v${version}/nvim-linux-${asset_arch}.tar.gz"
+tar -C "$tmp" -xzf "$tmp/nvim.tar.gz"
+rm -rf "$install_root"
+mkdir -p "$(dirname "$install_root")" "$(dirname "$install_bin")"
+mv "$tmp/nvim-linux-${asset_arch}" "$install_root"
+ln -sfn "$install_root/bin/nvim" "$install_bin"
+echo "Neovim diperbarui ke versi ${version}."
