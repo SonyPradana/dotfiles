@@ -16,6 +16,7 @@ File ini untuk agent yang melanjutkan bagian Windows. Bagian Linux sudah diverif
 
 - Tanpa chezmoi. Native config + PowerShell/shell script.
 - Dipisah: `install.ps1` hanya pasang paket/aplikasi lewat Scoop; `deploy.ps1` hanya pasang/update config, backup, junction/hardlink, dan PATH. Komponen dan menu sama.
+- Flag `-LazyVim` disiapkan sebagai padanan `--lazyvim`: `install.ps1 -LazyVim` memasang kebutuhan resmi LazyVim; `deploy.ps1 -LazyVim` menyalin `config/nvim` ke `%LOCALAPPDATA%\nvim` dengan backup (bukan junction), mirip official.
 - Jangan tambahkan config git pribadi (`config/git` sudah dihapus). Jangan menyimpan nama/email, token, atau credential helper permanen.
 - Jangan menyimpan `.bashrc`, `.zshrc`, `.profile`, atau shell config pribadi lain.
 - OpenCode disimpan lengkap tanpa secret; API key lewat env SOPS.

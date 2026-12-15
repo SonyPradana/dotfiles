@@ -16,7 +16,7 @@ Dotfiles lintas perangkat (Linux/Armbian dan Windows), native script dan config 
 │   ├── wezterm/wezterm.lua     # skeleton TODO(windows)
 │   └── starship.toml           # skeleton TODO(windows)
 ├── scripts/
-│   ├── linux/                  # update-lazygit, update-nvim
+│   ├── linux/                  # update-lazygit, update-nvim, update-tree-sitter
 │   ├── windows/                # helper PowerShell (skeleton)
 │   └── termux/                 # ditahan
 ├── env/                        # SOPS + age: common + groups
@@ -38,6 +38,7 @@ Tidak disimpan di repo: config git pribadi (nama/email/credential), shell rc pri
 ```bash
 ./install.sh                         # pilih nomor interaktif
 ./install.sh base nvim opencode      # pilih komponen lewat argumen
+./install.sh --lazyvim               # kebutuhan resmi LazyVim
 ./install.sh --full                  # semua komponen inti + apt non-interaktif
 ```
 
@@ -48,6 +49,8 @@ Komponen inti:
 4. `scripts` — dependensi helper script
 5. `env` — `age` (pasang `sops` terpisah bila apt tidak menyediakan)
 
+`--lazyvim` memasang kebutuhan LazyVim sesuai dokumentasi resmi: Neovim >= 0.11.2, `git`, `curl`, `tar`, C compiler (`build-essential`), `tree-sitter-cli`, `ripgrep`, `fd-find`, `fzf`, dan `lazygit`. Neovim, `tree-sitter-cli`, dan `lazygit` diunduh lewat helper resmi ke `~/.local`. Nerd Font tetap opsional lewat `fonts/install.sh`.
+
 Menu menerima nomor dipisah koma (`1,3,5`), `a` untuk semua, Enter untuk batal. Default kosong.
 
 `install.sh` hanya memasang paket/aplikasi. Paket apt ditanyakan sekali sebagai ringkasan; tanpa `--full` dan non-interaktif, paket apt tidak dipasang.
@@ -57,10 +60,11 @@ Menu menerima nomor dipisah koma (`1,3,5`), `a` untuk semua, Enter untuk batal. 
 ```bash
 ./deploy.sh                          # pilih nomor interaktif
 ./deploy.sh nvim opencode            # pilih komponen lewat argumen
+./deploy.sh --lazyvim                # copy config LazyVim ke ~/.config/nvim
 ./deploy.sh --full                   # semua komponen deploy
 ```
 
-Komponen deploy Linux: `nvim`, `opencode`, `scripts`, `env`.
+Komponen deploy Linux: `nvim`, `opencode`, `scripts`, `env`. `--lazyvim` khusus menyalin `config/nvim` ke `~/.config/nvim` seperti cara official LazyVim (bukan symlink); target lama dibackup dulu. Jalankan ulang `./deploy.sh --lazyvim` untuk update config.
 
 `deploy.sh` hanya memasang/update config:
 - target lama dibackup ke `~/.dotfiles-backup/<timestamp>/`;
@@ -252,6 +256,7 @@ Daftar font di `fonts/fonts.list` (default `JetBrainsMono`). Script mengunduh zi
 
 - `update-lazygit`: unduh rilis resmi Linux x86_64/arm64 ke `~/.local/bin/lazygit`.
 - `update-nvim`: unduh Neovim resmi x86_64/arm64 ke `~/.local/opt/nvim`, symlink `~/.local/bin/nvim`.
+- `update-tree-sitter`: unduh rilis resmi `tree-sitter-cli` Linux x64/arm64 ke `~/.local/bin/tree-sitter`; fallback build via `cargo` bila binary prebuilt tidak kompatibel dengan glibc sistem.
 
 ## Termux
 

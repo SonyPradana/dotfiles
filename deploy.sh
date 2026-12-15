@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 KEYS=(nvim opencode scripts env)
+ORDER=(lazyvim nvim opencode scripts env)
 LABELS=(
   "Neovim (LazyVim)"
   "OpenCode"
@@ -14,8 +15,9 @@ declare -A SELECTED=()
 
 usage() {
   cat <<USAGE
-Pemakaian: ./deploy.sh [komponen...] [--full]
+Pemakaian: ./deploy.sh [komponen...] [--full] [--lazyvim]
 Komponen: ${KEYS[*]}
+--lazyvim: copy config LazyVim ke ~/.config/nvim (backup dulu), mirip cara official.
 Script ini hanya memasang/update config. Untuk memasang paket, jalankan ./install.sh.
 Tanpa argumen: pilih nomor komponen secara interaktif.
 USAGE
@@ -77,6 +79,15 @@ deploy_link() {
   ln -s "$src" "$dst"
 }
 
+deploy_copy_dir() {
+  local src="$1" dst="$2"
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
+    backup_path "$dst"
+  fi
+  mkdir -p "$dst"
+  cp -a "$src/." "$dst/"
+}
+
 deploy_scripts() {
   local f
   mkdir -p "$HOME/.local/bin"
@@ -109,10 +120,12 @@ EOF
 }
 
 FULL=0
+LAZYVIM=0
 ARGS=()
 for arg in "$@"; do
   case "$arg" in
     --full) FULL=1 ;;
+    --lazyvim) LAZYVIM=1 ;;
     -h|--help) usage; exit 0 ;;
     *) is_component "$arg" || { echo "Komponen tidak dikenal: $arg" >&2; usage >&2; exit 1; }; ARGS+=("$arg") ;;
   esac
@@ -122,20 +135,34 @@ if [ "$FULL" -eq 1 ]; then
   for k in "${KEYS[@]}"; do SELECTED[$k]=1; done
 elif [ "${#ARGS[@]}" -gt 0 ]; then
   for k in "${ARGS[@]}"; do SELECTED[$k]=1; done
-else
+elif [ "$LAZYVIM" -eq 0 ]; then
   if [ ! -t 0 ]; then
     echo "stdin bukan terminal. Berikan komponen lewat argumen atau --full." >&2
     exit 1
   fi
   interactive_menu
 fi
+if [ "$LAZYVIM" -eq 1 ]; then
+  SELECTED[lazyvim]=1
+  SELECTED[nvim]=0
+fi
 
 chosen=()
-for k in "${KEYS[@]}"; do [ "${SELECTED[$k]:-0}" = "1" ] && chosen+=("$k"); done
+for k in "${ORDER[@]}"; do [ "${SELECTED[$k]:-0}" = "1" ] && chosen+=("$k"); done
 if [ "${#chosen[@]}" -eq 0 ]; then echo "Tidak ada komponen dipilih."; exit 0; fi
 
 for k in "${chosen[@]}"; do
   case "$k" in
+    lazyvim)
+      ensure_local_bin_path
+      deploy_copy_dir "$ROOT/config/nvim" "$HOME/.config/nvim"
+      if ! command -v nvim >/dev/null 2>&1; then
+        echo "Peringatan: Neovim belum terpasang. Jalankan ./install.sh --lazyvim." >&2
+      fi
+      if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
+        deploy_link "$(command -v fdfind)" "$HOME/.local/bin/fd"
+      fi
+      ;;
     nvim)
       ensure_local_bin_path
       deploy_link "$ROOT/config/nvim" "$HOME/.config/nvim"

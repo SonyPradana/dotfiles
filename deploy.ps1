@@ -6,6 +6,7 @@ TODO(windows): read windows/AGENT_TODO.md and implement config deployment only:
 - numbered component selection, positional components, and -Full
 - core components: base, nvim, opencode, scripts, env
 - optional components after configs are filled: wezterm, vscode, php, toolchain
+- -LazyVim switch: copy config/nvim to %LOCALAPPDATA%\nvim with backup (not junction), like official LazyVim
 - backup existing targets to %USERPROFILE%\.dotfiles-backup\<timestamp>\
 - directory deploy with junctions; file deploy with hardlink/copy fallback
 - ensure %USERPROFILE%\bin in user PATH for helper/env scripts
