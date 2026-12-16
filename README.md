@@ -97,15 +97,17 @@ Mendukung Windows PowerShell 5.1. Aplikasi lewat Scoop dari `windows/scoop.json`
 ```
 
 Komponen install:
-1. `base` — Scoop `git`, `extras/lazygit`, `starship` + Vite+ official installer (`vp` mengurus Node.js + pnpm)
+1. `base` — Scoop `git`, `extras/lazygit`, `starship`, `7zip`, `btop`, `gh` + Vite+ official installer (`vp` mengurus Node.js + pnpm)
 2. `nvim` — `neovim`, `tree-sitter`, `ripgrep`, `fd`, `fzf`
 3. `scripts` — dependensi helper
 4. `env` — `sops`, `extras/age`
 5. `wezterm` — `extras/wezterm`
-6. `php` — extras manual: default `versions/php82` + `extras/vcredist2022` (multi-versi lewat helper)
-7. `toolchain` — extras manual: `rust`, `mingw`
+6. `fonts` — Nerd Font via Scoop bucket `nerd-fonts`: `JetBrainsMono-NF`, `BitstreamVeraSansMono-NF`, `Arimo-NF`
+7. `php` — extras manual: default `versions/php82` + `extras/vcredist2022` (multi-versi lewat helper)
+8. `toolchain` — extras manual: `rustup-gnu`, `mingw`, `go`
+9. `apps` — extras manual: `extras/heidisql`, `extras/rustdesk`
 
-`-Full` hanya memilih komponen inti (`base`, `nvim`, `scripts`, `env`, `wezterm`). `php` dan `toolchain` tidak pernah ikut `-Full`; pilih manual lewat argumen/menu atau helper extras. `opencode`, `bun`, dan `vscode` tidak ada di menu install.
+`-Full` hanya memilih komponen inti (`base`, `nvim`, `scripts`, `env`, `wezterm`, `fonts`). `php`, `toolchain`, dan `apps` tidak pernah ikut `-Full`; pilih manual lewat argumen/menu atau helper extras. `opencode`, `bun`, dan `vscode` tidak ada di menu install.
 
 `-LazyVim` memasang kebutuhan LazyVim lewat Scoop: `git`, `neovim`, `tree-sitter`, `ripgrep`, `fd`, `fzf`, `extras/lazygit`, `mingw`.
 
@@ -113,7 +115,7 @@ Komponen install:
 
 Install nyata:
 - bootstrap Scoop resmi bila belum ada;
-- tambah bucket `main`, `extras`, `versions` secara idempotent;
+- tambah bucket `main`, `extras`, `versions`, `nerd-fonts` secara idempotent;
 - menanyakan ringkasan paket sekali (kecuali `-Full` yang langsung memasang);
 - tidak deploy config, tidak backup, dan tidak mengubah PATH helper/config.
 
@@ -141,6 +143,8 @@ Komponen deploy: `base`, `nvim`, `opencode`, `scripts`, `env`, `wezterm`, `vscod
 | `wezterm` | junction `config\wezterm` -> `%USERPROFILE%\.config\wezterm` (font hanya arahan manual) |
 | `vscode` | hardlink/copy `extras\vscode\settings.json` -> `%APPDATA%\Code\User\settings.json` |
 
+Profil PowerShell hasil deploy `base` juga memuat helper `Use-Gh`: `Use-Gh work` memakai config `gh` default, `Use-Gh angger` memakai `%USERPROFILE%\.config\gh-angger`.
+
 Perilaku deploy:
 - target lama dibackup ke `%USERPROFILE%\.dotfiles-backup\<timestamp>\`;
 - direktori memakai junction, file memakai hardlink dengan fallback copy;
@@ -157,11 +161,13 @@ git pull
 .\deploy.ps1 -Full
 ```
 
-Font tidak dipasang otomatis saat deploy WezTerm. Jalankan manual setelah deploy:
+Font tidak dipasang otomatis saat deploy WezTerm. Di Windows, pakai komponen `fonts`:
 
 ```powershell
-.\fonts\install.ps1
+.\install.ps1 fonts
 ```
+
+Fallback manual tanpa Scoop: `.\fonts\install.ps1`.
 
 ## Env (SOPS + age)
 
@@ -309,7 +315,7 @@ Tidak masuk install inti maupun `-Full`.
 Default tetap pakai parser Tree-sitter prebuilt. Kalau gagal, cadangan compile ada di `extras/toolchain/`:
 
 - Linux: `extras/toolchain/linux/setup.sh` (rustup user-local + `gcc`/`make`).
-- Windows: `extras/toolchain/windows/setup.ps1` (Scoop `rust` + `mingw` hanya bila command belum ada).
+- Windows: `extras/toolchain/windows/setup.ps1` (Scoop `rustup-gnu` + `mingw` hanya bila command belum ada).
 
 Di mesin Armbian ini `rustc`, `cargo`, `tree-sitter`, `gcc`, dan `make` sudah tersedia.
 
@@ -317,8 +323,9 @@ Di mesin Armbian ini `rustc`, `cargo`, `tree-sitter`, `gcc`, dan `make` sudah te
 
 Daftar font di `fonts/fonts.list`: `JetBrainsMono`, `BitstromWera`, `Arimo`. Nama `BitstromWera` adalah nama family yang terpasang; asset rilis Nerd Fonts-nya `BitstreamVeraSansMono.zip` dan sudah dipetakan di installer. Script mengunduh zip Nerd Fonts resmi tanpa compile.
 
+- Windows (utama): komponen `fonts` di `install.ps1` memasang paket Scoop `JetBrainsMono-NF`, `BitstreamVeraSansMono-NF`, dan `Arimo-NF` dari bucket `nerd-fonts`.
 - Linux: `fonts/install.sh` memasang ke `~/.local/share/fonts/NerdFonts` + `fc-cache`.
-- Windows: `fonts/install.ps1` memasang per-user ke `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, mendaftarkan ke `HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts`, dan memuat font ke sesi sekarang. Tidak menyentuh font sistem (`HKLM`).
+- Windows (fallback tanpa Scoop): `fonts/install.ps1` memasang per-user ke `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, mendaftarkan ke `HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts`, dan memuat font ke sesi sekarang. Tidak menyentuh font sistem (`HKLM`).
 
 ### VSCode
 
@@ -327,6 +334,7 @@ Daftar font di `fonts/fonts.list`: `JetBrainsMono`, `BitstromWera`, `Arimo`. Nam
 ## Helper Windows
 
 - `scripts/windows/update-scoop.ps1` (setelah deploy scripts: `update-scoop.ps1`): `scoop update` lalu `scoop update '*'`; gagal dengan jelas bila Scoop belum ada.
+- `Use-Gh` (profil PowerShell hasil deploy `base`): pilih config `gh` per konteks. `Use-Gh work` = config default, `Use-Gh angger` = `%USERPROFILE%\.config\gh-angger`.
 
 ## Termux
 

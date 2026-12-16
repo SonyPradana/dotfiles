@@ -8,11 +8,11 @@ Cadangan untuk build tool Rust/C kalau parser Tree-sitter prebuilt gagal. Tidak 
 
 Helper:
 - cek `rustc`/`cargo` dan `gcc`;
-- hanya memasang `rust` dan/atau `mingw` lewat Scoop bila command belum ada;
+- hanya memasang `rustup-gnu` dan/atau `mingw` lewat Scoop bila command belum ada;
 - membutuhkan Scoop sudah terpasang (tidak bootstrap sendiri);
 - me-refresh PATH sesi berjalan lalu menampilkan lokasi command.
 
 Catatan:
-- `rust`/`rustup` dan `mingw` ada di bucket Scoop `main`.
+- `rustup-gnu` dan `mingw` ada di bucket Scoop `main`.
 - `tree-sitter` sudah ada di grup `nvim` pada `windows/scoop.json`.
 - Default parser Tree-sitter tetap prebuilt; ini hanya extras cadangan.

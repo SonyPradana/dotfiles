@@ -22,7 +22,7 @@ Rust saja tidak cukup untuk compile parser Tree-sitter karena parser berisi kode
 
 ## Windows
 
-Lihat `windows/README.md`. Pakai Scoop untuk Rust dan C compiler cadangan:
+Lihat `windows/README.md`. Pakai Scoop untuk `rustup-gnu` dan C compiler cadangan:
 
 ```powershell
 .\extras\toolchain\windows\setup.ps1

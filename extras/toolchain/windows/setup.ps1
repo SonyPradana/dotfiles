@@ -53,9 +53,9 @@ if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
 }
 
 if ($needRust) {
-  Write-Host "Memasang rust lewat Scoop..."
-  & scoop install rust
-  if ($LASTEXITCODE -ne 0) { Fail "Gagal memasang rust lewat Scoop." }
+  Write-Host "Memasang rustup-gnu lewat Scoop..."
+  & scoop install rustup-gnu
+  if ($LASTEXITCODE -ne 0) { Fail "Gagal memasang rustup-gnu lewat Scoop." }
 } else {
   Write-Host "Rust sudah ada."
 }

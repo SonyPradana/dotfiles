@@ -27,15 +27,17 @@ function Fail {
 function Show-Usage {
   Write-Host @"
 Pemakaian: .\install.ps1 [komponen...] [-Full] [-LazyVim] [-DryRun]
-Komponen: base nvim scripts env wezterm php toolchain
-  base      paket dasar (git, lazygit, starship) + Vite+ (Node.js + pnpm)
+Komponen: base nvim scripts env wezterm fonts php toolchain apps
+  base      paket dasar (git, lazygit, starship, 7zip, btop, gh) + Vite+ (Node.js + pnpm)
   nvim      Neovim + dependensi
   scripts   dependensi helper (Scoop)
   env       SOPS + age
   wezterm   WezTerm
+  fonts     Nerd Font via Scoop bucket nerd-fonts
   php       extras manual: PHP 8.2 via Scoop versions (multi-versi: extras/php/windows/setup.ps1)
-  toolchain extras manual: Rust + MinGW via Scoop
--Full      pilih komponen inti (base, nvim, scripts, env, wezterm); extras tetap manual
+  toolchain extras manual: rustup-gnu + MinGW + Go via Scoop
+  apps      extras manual: HeidiSQL + RustDesk via Scoop
+-Full      pilih komponen inti (base, nvim, scripts, env, wezterm, fonts); extras tetap manual
 -LazyVim   pasang kebutuhan LazyVim sesuai dokumentasi resmi
 -DryRun    tampilkan rencana tanpa bootstrap/install apa pun
 Catatan: opencode, bun, dan vscode dipasang manual/native di luar installer ini.
@@ -78,17 +80,19 @@ foreach ($prop in $scoopConfig.packages.PSObject.Properties) {
 }
 $scoopBuckets = @($scoopConfig.buckets)
 
-$keys = @('base', 'nvim', 'scripts', 'env', 'wezterm', 'php', 'toolchain')
-$coreKeys = @('base', 'nvim', 'scripts', 'env', 'wezterm')
-$order = @('base', 'lazyvim', 'nvim', 'scripts', 'env', 'wezterm', 'php', 'toolchain')
+$keys = @('base', 'nvim', 'scripts', 'env', 'wezterm', 'fonts', 'php', 'toolchain', 'apps')
+$coreKeys = @('base', 'nvim', 'scripts', 'env', 'wezterm', 'fonts')
+$order = @('base', 'lazyvim', 'nvim', 'scripts', 'env', 'wezterm', 'fonts', 'php', 'toolchain', 'apps')
 $labels = @(
-  'Paket dasar (git, lazygit, starship, Vite+)',
+  'Paket dasar (git, lazygit, starship, 7zip, btop, gh, Vite+)',
   'Neovim + dependensi',
   'Helper scripts',
   'Env SOPS + age',
   'WezTerm',
+  'Font Nerd via Scoop (JetBrainsMono, BitstromWera, Arimo)',
   'PHP - extras manual (default 8.2)',
-  'Toolchain Rust + MinGW - extras manual'
+  'Toolchain Rust (rustup-gnu) + MinGW + Go - extras manual',
+  'Aplikasi GUI - extras manual (HeidiSQL, RustDesk)'
 )
 
 if ($Help) {
@@ -181,21 +185,30 @@ foreach ($component in $chosen) {
 }
 
 $commandMap = @{
-  'git'                  = @('git')
-  'extras/lazygit'       = @('lazygit')
-  'starship'             = @('starship')
-  'extras/wezterm'       = @('wezterm')
-  'neovim'               = @('nvim')
-  'tree-sitter'          = @('tree-sitter')
-  'ripgrep'              = @('rg')
-  'fd'                   = @('fd')
-  'fzf'                  = @('fzf')
-  'sops'                 = @('sops')
-  'extras/age'           = @('age')
-  'versions/php82'       = @('php')
-  'extras/vcredist2022'  = @()
-  'rust'                 = @('rustc', 'cargo')
-  'mingw'                = @('gcc')
+  'git'                      = @('git')
+  'extras/lazygit'           = @('lazygit')
+  'starship'                 = @('starship')
+  '7zip'                     = @('7z')
+  'btop'                     = @('btop')
+  'gh'                       = @('gh')
+  'extras/wezterm'           = @('wezterm')
+  'neovim'                   = @('nvim')
+  'tree-sitter'              = @('tree-sitter')
+  'ripgrep'                  = @('rg')
+  'fd'                       = @('fd')
+  'fzf'                      = @('fzf')
+  'sops'                     = @('sops')
+  'extras/age'               = @('age')
+  'JetBrainsMono-NF'         = @()
+  'BitstreamVeraSansMono-NF' = @()
+  'Arimo-NF'                 = @()
+  'versions/php82'           = @('php')
+  'extras/vcredist2022'      = @()
+  'rustup-gnu'               = @('rustc', 'cargo')
+  'mingw'                    = @('gcc')
+  'go'                       = @('go')
+  'extras/heidisql'          = @('heidisql')
+  'extras/rustdesk'          = @()
 }
 
 $hasVp = [bool](Get-Command vp -ErrorAction SilentlyContinue)
@@ -347,8 +360,10 @@ foreach ($key in $chosen) {
     'scripts' { $deployParts += 'scripts' }
     'env' { $deployParts += 'env' }
     'wezterm' { $deployParts += 'wezterm' }
+    'fonts' { }
     'php' { }
     'toolchain' { }
+    'apps' { }
   }
 }
 if ($deployParts.Count -gt 0) {
