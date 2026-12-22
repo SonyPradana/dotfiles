@@ -1,0 +1,15 @@
+{
+  "buckets": ["main", "extras", "versions", "nerd-fonts"],
+  "packages": {
+    "base": ["git", "extras/lazygit", "starship", "7zip", "btop", "gh"],
+    "wezterm": ["extras/wezterm"],
+    "nvim": ["neovim", "tree-sitter", "ripgrep", "fd", "fzf"],
+    "scripts": [],
+    "env": ["sops", "extras/age"],
+    "fonts": ["JetBrainsMono-NF", "BitstreamVeraSansMono-NF", "Arimo-NF"],
+    "php": ["versions/php82", "extras/vcredist2022"],
+    "toolchain": ["rustup-gnu", "mingw", "go"],
+    "apps": ["extras/heidisql", "extras/rustdesk"],
+    "lazyvim": ["git", "neovim", "tree-sitter", "ripgrep", "fd", "fzf", "extras/lazygit", "mingw"]
+  }
+}
