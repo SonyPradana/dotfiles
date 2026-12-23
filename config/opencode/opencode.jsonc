@@ -103,8 +103,8 @@
             "output": 128000
           }
         },
-        "claude-sonnet-5-5": {
-          "name": "Claude Sonnet 5.5",
+        "claude-opus-5-5": {
+          "name": "Claude Opus 5.5",
           "family": "anthropic",
           "capabilities": {
             "tools": true,
@@ -126,7 +126,7 @@
           },
           "limit": {
             "context": 1000000,
-            "output": 128000
+            "output": 32768
           }
         },
         "gpt-6.1-terra": {
