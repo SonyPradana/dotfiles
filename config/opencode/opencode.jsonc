@@ -109,8 +109,8 @@
             "output": 32768
           }
         },
-        "gpt-6.1-sol": {
-          "name": "GPT 6.1 Sol",
+        "gpt-6.3-astra": {
+          "name": "GPT 6.3 Astra",
           "family": "openai",
           "capabilities": {
             "tools": true,
@@ -131,7 +131,7 @@
             }
           },
           "limit": {
-            "context": 1050000,
+            "context": 1000000,
             "output": 128000
           }
         }
