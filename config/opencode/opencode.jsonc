@@ -31,52 +31,6 @@
         "baseURL": "https://tokenportal.id/v1"
       },
       "models": {
-        "deepseek-v4.1-flash-unli": {
-          "name": "Deepseek V4.1 Flash Unli",
-          "family": "deepseekfree",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": false
-            }
-          },
-          "limit": {
-            "context": 512000,
-            "output": 65536
-          }
-        },
-        "deepseek-unrestricted": {
-          "name": "DeepSeek Unrestricted",
-          "family": "deepseekfree",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "high"
-              ]
-            }
-          },
-          "limit": {
-            "context": 128000,
-            "output": 8192
-          }
-        },
         "claude-haiku-5-5": {
           "name": "Claude Haiku 5.5",
           "family": "anthropic",
